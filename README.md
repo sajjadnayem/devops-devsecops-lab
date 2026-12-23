@@ -2,7 +2,7 @@
 
 A hands-on learning project: an online store built on the [AWS Retail Store sample](https://github.com/aws-containers/retail-store-sample-app), extended with our own services and taken from a development workspace to a secured, observable and automated deployment on AWS.
 
-**Status:** Module 01 is complete. Module 02 is in progress: the store runs in the Codespace, and catalog, orders and cart have been connected to real databases.
+**Status:** Module 01 is complete. Module 02 is in progress: the store runs in the Codespace, and catalog, orders and cart have been connected to real databases. Our own identity service handles sign-in and tokens.
 
 | Read this | For |
 |---|---|
@@ -13,6 +13,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [Threat model](docs/modules/01-project-foundation/threat-model.md) | What can go wrong and where we fix it |
 | [Running the store](docs/modules/02-application-architecture/running-the-store.md) | How the five services run and connect |
 | [Connecting real databases](docs/modules/02-application-architecture/connecting-databases.md) | How catalog, orders and cart store data, and what survives a failure |
+| [Identity service](docs/modules/02-application-architecture/identity-service.md) | Sign-in, tokens and roles |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |
