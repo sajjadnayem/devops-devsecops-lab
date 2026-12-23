@@ -1,0 +1,35 @@
+# Imported code
+
+The store services come from the AWS Retail Store sample.
+
+| | |
+|---|---|
+| Source | [aws-containers/retail-store-sample-app](https://github.com/aws-containers/retail-store-sample-app) |
+| Commit | `d7a380b843e0759e58754f74188ea18252a51415` (tag `v1.6.3`) |
+| Imported | 2026-12-23 |
+| Licence | MIT-0, see [services/LICENSE](services/LICENSE). Each service lists its dependencies' licences in `ATTRIBUTION.md` |
+
+Do not update this commit without a decision to do so.
+
+## What was imported
+
+| Folder in `services/` | Contents |
+|---|---|
+| `catalog`, `cart`, `orders`, `checkout`, `ui` | Source, tests, build files, API descriptions |
+| `recommendations` | API description only. The `ui` build reads it |
+| `misc` | Java style rules that the three Java builds refer to |
+
+The files were unchanged at import: all 372 had the same Git hash and file mode as the original commit.
+
+## What was left out
+
+- Dockerfiles, `.dockerignore`, Compose files, Helm charts and Terraform. We write our own.
+- Maintenance scripts and Nx `project.json` files, which belong to the original repository's tooling.
+- `checkout/.env`, which held one unused test value.
+- The end-to-end tests and load generator.
+
+The imported README files still mention some of these, such as `docker compose up`. Those instructions do not work here.
+
+## Our changes
+
+None yet. List every change to an imported service here.

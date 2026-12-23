@@ -24,7 +24,7 @@
 | # | Module | Sessions | AWS cap | Status |
 |---|---|---|---|---|
 | 01 | Project Foundation | 4 | $0 | Completed |
-| 02 | Application Architecture | 10 | $0 | Not Started |
+| 02 | Application Architecture | 10 | $0 | In Progress |
 | 03 | Linux Internals, Docker and Containerization | 9 | $0 | Not Started |
 | 04 | AWS Fundamentals | 8 | $4 | Not Started |
 | 05 | Terraform | 8 | $4 | Not Started |
@@ -74,7 +74,7 @@ Status: Completed on 2026-12-23, by the learner's decision. Carried over from th
 - [ ] 2.11 Run the existing tests, and add unit, integration and contract tests for our services (**L**)
 - [ ] 2.12 Module review: trace one order through every component
 
-Status: Not Started
+Status: In Progress
 
 ## Module 03: Linux Internals, Docker and Containerization
 
