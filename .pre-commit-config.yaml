@@ -1,0 +1,9 @@
+# Runs before every commit. Install it with: bash scripts/setup/install-hooks.sh
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # v8.30.1
+    hooks:
+      # "system" uses the installed gitleaks program instead of compiling it from source
+      - id: gitleaks-system
+        # Without this, pre-commit passes file names and Gitleaks scans nothing
+        pass_filenames: false

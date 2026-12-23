@@ -28,6 +28,8 @@ check python         python3 --version
 check node           node --version
 check java           java --version
 check go             go version
+check gitleaks       gitleaks version
+check pre-commit     pre-commit --version
 
 echo
 if [ "$missing" -eq 0 ]; then
