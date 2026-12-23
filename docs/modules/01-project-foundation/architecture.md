@@ -186,7 +186,7 @@ devops-devsecops-lab/
 | Cloud account | Leaked keys, surprise bills | MFA, no long-lived keys, budget alerts |
 | Source and pipeline | Committed secrets, malicious dependencies | Gitleaks, pinned versions, branch protection |
 
-Milestone 1.7 turns this into a proper threat model.
+The [threat model](threat-model.md) covers these in detail.
 
 ## 10. Knowledge check
 
