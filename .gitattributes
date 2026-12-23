@@ -1,2 +1,4 @@
 # Shell scripts must keep Linux line endings, even when edited on Windows
 *.sh text eol=lf
+# The Maven wrapper is a shell script without the .sh ending
+mvnw text eol=lf
