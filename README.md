@@ -2,7 +2,7 @@
 
 A hands-on learning project: an online store built on the [AWS Retail Store sample](https://github.com/aws-containers/retail-store-sample-app), extended with our own services and taken from a development workspace to a secured, observable and automated deployment on AWS.
 
-**Status:** Module 01. The workspace and repository protection are set up. No application code exists yet.
+**Status:** Module 01 is complete. Next is Module 02, where the application is imported. No application code exists yet.
 
 | Read this | For |
 |---|---|

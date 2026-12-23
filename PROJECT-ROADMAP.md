@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
-**Current module:** 01, Project Foundation
-**Next milestone:** 1.8, answer the questions in the [module review](docs/modules/01-project-foundation/module-review.md). It lists what is left for 1.1 to 1.7
+**Current module:** 02, Application Architecture
+**Next milestone:** 2.1, import the Retail Store and run it
 **AWS spending limit:** $80 for the whole project, $0 spent so far
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -23,7 +23,7 @@
 
 | # | Module | Sessions | AWS cap | Status |
 |---|---|---|---|---|
-| 01 | Project Foundation | 4 | $0 | In Progress |
+| 01 | Project Foundation | 4 | $0 | Completed |
 | 02 | Application Architecture | 10 | $0 | Not Started |
 | 03 | Linux Internals, Docker and Containerization | 9 | $0 | Not Started |
 | 04 | AWS Fundamentals | 8 | $4 | Not Started |
@@ -48,16 +48,16 @@ Modules 14 to 16 were added to hold your own topic list. Production Readiness mo
 
 ## Module 01: Project Foundation
 
-- [ ] 1.1 Choose the base project (done: AWS Retail Store), approve the decisions (done), and answer the knowledge check (**L**)
-- [ ] 1.2 Record AWS plan type, account age and credit expiry date (**L**)
-- [ ] 1.3 Create the GitHub repository and install the Codespaces extension in VS Code (**L**)
-- [ ] 1.4 Write a dev container that installs the tools, and check Docker works in the Codespace (**L**)
-- [ ] 1.5 Protect the GitHub repository: branch protection, `.gitignore` and a Gitleaks pre-commit hook (**L**)
-- [ ] 1.6 Create the notes index in `docs/quick-reference/` and write the first note on GitHub (**L**)
-- [ ] 1.7 Draw the first threat model of the application (**L**)
-- [ ] 1.8 Module review and knowledge check
+- [x] 1.1 Choose the base project (done: AWS Retail Store), approve the decisions (done), and answer the knowledge check (**L**)
+- [x] 1.2 Record AWS plan type, account age and credit expiry date (**L**)
+- [x] 1.3 Create the GitHub repository and install the Codespaces extension in VS Code (**L**)
+- [x] 1.4 Write a dev container that installs the tools, and check Docker works in the Codespace (**L**)
+- [x] 1.5 Protect the GitHub repository: branch protection, `.gitignore` and a Gitleaks pre-commit hook (**L**)
+- [x] 1.6 Create the notes index in `docs/quick-reference/` and write the first note on GitHub (**L**)
+- [x] 1.7 Draw the first threat model of the application (**L**)
+- [x] 1.8 Module review and knowledge check
 
-Status: In Progress. Everything is written and set up. The boxes are ticked after the [module review](docs/modules/01-project-foundation/module-review.md) questions are answered.
+Status: Completed on 2026-12-23, by the learner's decision. Carried over from the [module review](docs/modules/01-project-foundation/module-review.md): the nine questions and the practical check, to be used as recall during Module 02, and the AWS plan type and account opening date, needed before Module 04.
 
 ## Module 02: Application Architecture
 

@@ -1,6 +1,6 @@
 # Module 01: Review
 
-Milestone 1.8. Prepared on 2026-12-23. **The module is not complete until the questions in section 3 are answered.**
+Milestone 1.8. Prepared on 2026-12-23. The module was marked complete on 2026-12-23 before the questions in section 3 and the practical check in section 4 were done. They carry over into Module 02.
 
 ## 1. What was built
 
@@ -53,11 +53,11 @@ Do this alone, using only the [quick reference](../../quick-reference/git-hooks-
 3. Commit it, push it, open a pull request and merge it.
 4. Stop the Codespace.
 
-## 5. Before Module 02
+## 5. Carried over
 
 - [ ] Questions answered and discussed
 - [ ] Practical check done
-- [ ] AWS plan details confirmed
-- [ ] Boxes 1.1 to 1.8 ticked in [PROJECT-ROADMAP.md](../../../PROJECT-ROADMAP.md)
+- [ ] AWS plan details confirmed, before Module 04
+- [x] Boxes 1.1 to 1.8 ticked in [PROJECT-ROADMAP.md](../../../PROJECT-ROADMAP.md)
 
-For the mentor: ask the questions one at a time and wait for each answer. Do not show answers first. Tick a box only when its row in section 1 has nothing left.
+For the mentor: ask the questions one at a time and wait for each answer. Do not show answers first.
