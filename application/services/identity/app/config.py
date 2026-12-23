@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,7 +28,8 @@ class TokenSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="RETAIL_IDENTITY_TOKEN_")
 
     private_key_file: Path
-    minutes: int = 15
+    # Too short locks everyone out. Too long helps whoever steals a token.
+    minutes: int = Field(default=15, ge=1, le=60)
     issuer: str = "retail-identity"
     audience: str = "retail-store"
 

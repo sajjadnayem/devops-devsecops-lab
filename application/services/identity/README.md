@@ -13,7 +13,7 @@ Registers customers, signs them in and issues signed tokens (JWT). Python, FastA
 | `RETAIL_IDENTITY_DB_USER` | Database user | `identity_user` |
 | `RETAIL_IDENTITY_DB_PASSWORD` | Database password | None, required |
 | `RETAIL_IDENTITY_TOKEN_PRIVATE_KEY_FILE` | Path to the EC P-256 signing key | None, required |
-| `RETAIL_IDENTITY_TOKEN_MINUTES` | How long a token is valid | `15` |
+| `RETAIL_IDENTITY_TOKEN_MINUTES` | How long a token is valid, from 1 to 60 | `15` |
 | `RETAIL_IDENTITY_TOKEN_ISSUER` | `iss` in each token | `retail-identity` |
 | `RETAIL_IDENTITY_TOKEN_AUDIENCE` | `aud` in each token | `retail-store` |
 
