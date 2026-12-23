@@ -5,5 +5,6 @@ One short note per topic, for revision. Each note links to the full module notes
 | Note | Use it when | Module |
 |---|---|---|
 | [Git hooks and branch protection](git-hooks-and-branch-protection.md) | You start or finish a change, or a secret was committed | 01 |
+| [Run the store](run-the-store.md) | You need the store running in the Codespace | 02 |
 
 Add a row here whenever a new note is written. To search all notes on GitHub, press `/` in the repository and type a word.

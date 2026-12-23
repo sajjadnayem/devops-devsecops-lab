@@ -16,8 +16,8 @@ Do not update this commit without a decision to do so.
 | Folder in `services/` | Contents |
 |---|---|
 | `catalog`, `cart`, `orders`, `checkout`, `ui` | Source, tests, build files, API descriptions |
-| `recommendations` | API description only. The `ui` build reads it |
-| `misc` | Java style rules that the three Java builds refer to |
+| `recommendations` | API description only. Used by an optional code generator in `ui`, not by a normal build |
+| `misc` | Java style rules for an optional check in the three Java services |
 
 The files were unchanged at import: all 372 had the same Git hash and file mode as the original commit.
 

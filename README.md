@@ -2,7 +2,7 @@
 
 A hands-on learning project: an online store built on the [AWS Retail Store sample](https://github.com/aws-containers/retail-store-sample-app), extended with our own services and taken from a development workspace to a secured, observable and automated deployment on AWS.
 
-**Status:** Module 01 is complete. Next is Module 02, where the application is imported. No application code exists yet.
+**Status:** Module 01 is complete. Module 02 is in progress: the store is imported and runs in the Codespace with in-memory storage.
 
 | Read this | For |
 |---|---|
@@ -11,6 +11,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [Architecture](docs/modules/01-project-foundation/architecture.md) | What we are building and why |
 | [Workspace and repository](docs/modules/01-project-foundation/workspace-and-repository.md) | How the Codespace, secret scanning and `main` protection work |
 | [Threat model](docs/modules/01-project-foundation/threat-model.md) | What can go wrong and where we fix it |
+| [Running the store](docs/modules/02-application-architecture/running-the-store.md) | How the five services run and connect |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |
