@@ -10,6 +10,8 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [Open-source options](docs/modules/01-project-foundation/open-source-options.md) | Why we build on the AWS Retail Store sample |
 | [Architecture](docs/modules/01-project-foundation/architecture.md) | What we are building and why |
 | [Workspace and repository](docs/modules/01-project-foundation/workspace-and-repository.md) | How the Codespace, secret scanning and `main` protection work |
+| [Threat model](docs/modules/01-project-foundation/threat-model.md) | What can go wrong and where we fix it |
+| [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |
 

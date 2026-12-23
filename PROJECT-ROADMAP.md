@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
 **Current module:** 01, Project Foundation
-**Next milestone:** 1.1, finish the architecture review
+**Next milestone:** 1.8, answer the questions in the [module review](docs/modules/01-project-foundation/module-review.md). It lists what is left for 1.1 to 1.7
 **AWS spending limit:** $80 for the whole project, $0 spent so far
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -57,7 +57,7 @@ Modules 14 to 16 were added to hold your own topic list. Production Readiness mo
 - [ ] 1.7 Draw the first threat model of the application (**L**)
 - [ ] 1.8 Module review and knowledge check
 
-Status: In Progress
+Status: In Progress. Everything is written and set up. The boxes are ticked after the [module review](docs/modules/01-project-foundation/module-review.md) questions are answered.
 
 ## Module 02: Application Architecture
 
