@@ -5,3 +5,5 @@ repos:
     hooks:
       # "system" uses the installed gitleaks program instead of compiling it from source
       - id: gitleaks-system
+        # Without this, pre-commit passes file names and Gitleaks scans nothing
+        pass_filenames: false
