@@ -57,7 +57,7 @@ Modules 14 to 16 were added to hold your own topic list. Production Readiness mo
 - [x] 1.7 Draw the first threat model of the application (**L**)
 - [x] 1.8 Module review and knowledge check
 
-Status: Completed on 2026-12-23, by the learner's decision. Carried over from the [module review](docs/modules/01-project-foundation/module-review.md): the nine questions and the practical check, to be used as recall during Module 02, and the AWS plan type and account opening date, needed before Module 04.
+Status: Completed on 2026-12-23, by the learner's decision. Carried over from the [module review](docs/modules/01-project-foundation/module-review.md): the practical check, and the AWS plan type and account opening date, needed before Module 04.
 
 ## Module 02: Application Architecture
 

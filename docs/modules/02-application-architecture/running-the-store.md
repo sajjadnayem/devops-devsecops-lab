@@ -73,7 +73,7 @@ The start and test commands are in the [quick reference](../../quick-reference/r
 
 ## 7. Implementation notes
 
-- The Codespace starts with Java 25. The store targets Java 21, so we switched with `sdk default java 21.0.13.0+2-ms`. **To do:** record this in the dev container, because a new Codespace would start with 25 again.
+- The image defaults to Java 25, but the store targets Java 21. `scripts/setup/use-java-21.sh` selects 21 when a Codespace is created.
 - First starts are slow because libraries are downloaded and compiled. Later starts use a cache.
 - Memory in use was 4.2 GB of 7.8 GB before opening the store, including VS Code and the Maven processes. There is no swap.
 

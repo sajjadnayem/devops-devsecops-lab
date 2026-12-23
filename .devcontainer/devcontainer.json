@@ -24,5 +24,5 @@
       ]
     }
   },
-  "postCreateCommand": "bash scripts/setup/install-hooks.sh && bash scripts/setup/check-tools.sh"
+  "postCreateCommand": "bash scripts/setup/install-hooks.sh && bash scripts/setup/use-java-21.sh && bash scripts/setup/check-tools.sh"
 }

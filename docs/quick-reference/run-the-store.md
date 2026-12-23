@@ -2,10 +2,10 @@
 
 Use one terminal for each service. Start from the top folder of the repository.
 
-**Once per new Codespace**
+**Only if `java -version` does not show 21**
 
 ```bash
-sdk default java 21.0.13.0+2-ms
+bash scripts/setup/use-java-21.sh   # then open a new terminal
 ```
 
 **Start, in this order**
