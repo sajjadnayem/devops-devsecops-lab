@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
 **Current module:** 02, Application Architecture
-**Next milestone:** 2.5, wallet service with simulated payments
+**Next milestone:** 2.8, Kafka and the outbox pattern
 **AWS spending limit:** $80 for the whole project, $0 spent so far
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -65,9 +65,9 @@ Status: Completed on 2026-12-23, by the learner's decision. Carried over from th
 - [x] 2.2 Read each service: APIs, configuration, health endpoints. Connect MariaDB, DynamoDB Local and PostgreSQL, and follow a migration (**L**)
 - [x] 2.3 Identity service: authentication, JWT, roles (**L**)
 - [x] 2.4 Service-to-service calls from checkout to orders: timeouts, retries, circuit breaker, idempotency (**L**)
-- [ ] 2.5 Wallet service: simulated payments with a double-entry ledger, called from checkout (**L**)
-- [ ] 2.6 Redis: checkout sessions, expiry, caching, cache invalidation (**L**)
-- [ ] 2.7 RabbitMQ: notification worker, durable queues, acknowledgements, retries, dead-letter queue (**L**)
+- [x] 2.5 Wallet service: simulated payments with a double-entry ledger, called from checkout (**L**)
+- [x] 2.6 Redis: checkout sessions, expiry, caching, cache invalidation (**L**)
+- [x] 2.7 RabbitMQ: notification worker, durable queues, acknowledgements, retries, dead-letter queue (**L**)
 - [ ] 2.8 Kafka: outbox pattern, partitions, consumer groups, replay. Compare with RabbitMQ (**L**)
 - [ ] 2.9 React account app and Nginx gateway (**L**)
 - [ ] 2.10 Structured logs, correlation IDs, API schema validation, feature flags (**L**)
