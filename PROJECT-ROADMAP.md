@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
 **Current module:** 02, Application Architecture
-**Next milestone:** 2.8, Kafka and the outbox pattern
+**Next milestone:** 2.9, account app and Nginx gateway
 **AWS spending limit:** $80 for the whole project, $0 spent so far
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -68,7 +68,7 @@ Status: Completed on 2026-12-23, by the learner's decision. Carried over from th
 - [x] 2.5 Wallet service: simulated payments with a double-entry ledger, called from checkout (**L**)
 - [x] 2.6 Redis: checkout sessions, expiry, caching, cache invalidation (**L**)
 - [x] 2.7 RabbitMQ: notification worker, durable queues, acknowledgements, retries, dead-letter queue (**L**)
-- [ ] 2.8 Kafka: outbox pattern, partitions, consumer groups, replay. Compare with RabbitMQ (**L**)
+- [x] 2.8 Kafka: outbox pattern, partitions, consumer groups, replay. Compare with RabbitMQ (**L**)
 - [ ] 2.9 React account app and Nginx gateway (**L**)
 - [ ] 2.10 Structured logs, correlation IDs, API schema validation, feature flags (**L**)
 - [ ] 2.11 Run the existing tests, and add unit, integration and contract tests for our services (**L**)

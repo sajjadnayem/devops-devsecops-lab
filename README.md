@@ -18,6 +18,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [Wallet service](docs/modules/02-application-architecture/wallet-service.md) | Payments and the double-entry ledger |
 | [Redis](docs/modules/02-application-architecture/redis.md) | Expiring data and caching |
 | [RabbitMQ](docs/modules/02-application-architecture/rabbitmq.md) | Background jobs, retries and dead letters |
+| [Kafka and the outbox](docs/modules/02-application-architecture/kafka.md) | Events, consumer groups and replay |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |
