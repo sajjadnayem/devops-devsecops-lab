@@ -35,7 +35,7 @@ const orderServiceProvider = {
     if (ordersEndpoint) {
       return new HttpOrdersService(
         ordersEndpoint,
-        configService.get('orders.timeoutMs'),
+        configService.get('orders'),
       );
     }
     return new MockOrdersService();

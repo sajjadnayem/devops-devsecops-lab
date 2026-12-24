@@ -38,3 +38,4 @@ List every change to an imported service here.
 |---|---|---|
 | `checkout` | Time limit on calls to orders: `504` when it passes, `502` when the call fails. Before, checkout set no limit and errors became `500` | 2.4 |
 | `checkout`, `orders` | Each checkout has an idempotency key, sent as the `Idempotency-Key` header. Orders saves one order per key, using a new column and unique index (`V2__Idempotency_key.sql`) | 2.4 |
+| `checkout` | Retries with growing, random waits, and a circuit breaker for calls to orders | 2.4 |

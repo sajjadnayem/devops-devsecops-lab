@@ -53,6 +53,19 @@ export default () => ({
       100,
       30000,
     ),
+    maxAttempts: integerSetting('RETAIL_CHECKOUT_ORDERS_MAX_ATTEMPTS', 3, 1, 5),
+    breakerFailures: integerSetting(
+      'RETAIL_CHECKOUT_ORDERS_BREAKER_FAILURES',
+      5,
+      1,
+      100,
+    ),
+    breakerOpenMs: integerSetting(
+      'RETAIL_CHECKOUT_ORDERS_BREAKER_OPEN_MS',
+      10000,
+      100,
+      300000,
+    ),
   },
   shipping: {
     prefix: process.env.RETAIL_CHECKOUT_SHIPPING_NAME_PREFIX || '',
