@@ -20,6 +20,7 @@ package com.amazon.sample.orders.services;
 
 import com.amazon.sample.orders.entities.OrderEntity;
 import com.amazon.sample.orders.messaging.OrdersEventHandler;
+import com.amazon.sample.orders.outbox.OrderOutbox;
 import com.amazon.sample.orders.repositories.OrderRepository;
 import java.util.List;
 import java.util.Optional;
@@ -45,6 +46,10 @@ public class OrderService extends AbstractRelationalEventListener<OrderEntity> {
   @Autowired
   private TransactionTemplate transaction;
 
+  // Empty when no Kafka broker is configured
+  @Autowired
+  private Optional<OrderOutbox> outbox;
+
   /**
    * Saves an order once per idempotency key. A repeated key returns the order
    * that was saved the first time. An order without a key is always saved.
@@ -58,7 +63,11 @@ public class OrderService extends AbstractRelationalEventListener<OrderEntity> {
     }
 
     try {
-      return transaction.execute(status -> repository.save(order));
+      return transaction.execute(status -> {
+        OrderEntity saved = repository.save(order);
+        outbox.ifPresent(o -> o.add(saved));
+        return saved;
+      });
     } catch (RuntimeException e) {
       // Two repeats can both pass the check above. The unique index lets only
       // one of them save, and the other one ends up here.

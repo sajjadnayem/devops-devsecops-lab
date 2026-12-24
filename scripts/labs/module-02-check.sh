@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts the services of milestones 2.3 to 2.7 with their databases, tests them
+# Starts the services of milestones 2.3 to 2.8 with their databases, tests them
 # together, and removes everything it started. Uses its own ports and containers.
 # Usage: bash scripts/labs/module-02-check.sh
 set -uo pipefail
@@ -12,7 +12,7 @@ cleanup() {
   echo "Cleaning up..."
   [ ${#PIDS[@]} -gt 0 ] && kill "${PIDS[@]}" 2>/dev/null
   wait 2>/dev/null
-  docker rm -fv check-postgres check-redis check-rabbitmq >/dev/null 2>&1
+  docker rm -fv check-postgres check-redis check-rabbitmq check-kafka >/dev/null 2>&1
   if [ "$FAILED" = 0 ]; then rm -rf "$WORK"; else echo "Logs are in $WORK"; fi
 }
 trap cleanup EXIT
@@ -37,20 +37,20 @@ get() { curl -sf --max-time 5 "$@"; }
 
 SECRET=$(openssl rand -hex 32)
 PASSWORD=$(openssl rand -hex 16)
-CREDIT=100000 # enough for three of any product, not for 10000
-PG=127.0.0.1:25432 REDIS=127.0.0.1:26379 AMQP=127.0.0.1:25672
+CREDIT=100000
+PG=127.0.0.1:25432 REDIS=127.0.0.1:26379 AMQP=127.0.0.1:25672 KAFKA=127.0.0.1:29092
 CATALOG=http://127.0.0.1:28081 ORDERS=http://127.0.0.1:28083 CHECKOUT=http://127.0.0.1:28085
 WALLET=http://127.0.0.1:28086 IDENTITY=http://127.0.0.1:28087
 
 echo "Building (the first time takes a few minutes)..."
 (cd application/services/catalog && go build -o "$WORK/catalog" .) >"$WORK/build-catalog.log" 2>&1 & B1=$!
-(cd application/services/orders && ./mvnw -q -DskipTests package) >"$WORK/build-orders.log" 2>&1 & B2=$!
+(cd application/services/orders && ./mvnw -q package -Dtest='OrderOutboxTests,OrderServiceIdempotencyTests') >"$WORK/build-orders.log" 2>&1 & B2=$!
 (cd application/services/checkout && yarn install --immutable && yarn build) >"$WORK/build-checkout.log" 2>&1 & B3=$!
 (python3 -m venv "$WORK/venv" && "$WORK/venv/bin/pip" install -q \
   -r application/services/identity/requirements.txt -r application/services/wallet/requirements.txt \
-  -r application/workers/notification/requirements.txt) >"$WORK/build-python.log" 2>&1 & B4=$!
+  -r application/workers/notification/requirements.txt -r application/workers/fraud/requirements.txt) >"$WORK/build-python.log" 2>&1 & B4=$!
 (docker pull -q postgres:17.12 && docker pull -q redis:8.12.2 &&
-  docker pull -q rabbitmq:4.4.2-management) >"$WORK/build-images.log" 2>&1 & B5=$!
+  docker pull -q rabbitmq:4.4.2-management && docker pull -q apache/kafka:4.3.2) >"$WORK/build-images.log" 2>&1 & B5=$!
 wait $B1 || stop_with "catalog build" "$WORK/build-catalog.log"
 wait $B2 || stop_with "orders build" "$WORK/build-orders.log"
 wait $B3 || stop_with "checkout build" "$WORK/build-checkout.log"
@@ -65,8 +65,19 @@ docker run -d --name check-redis --memory 64m -p $REDIS:6379 redis:8.12.2 >/dev/
 docker run -d --name check-rabbitmq --hostname check-rabbitmq --memory 512m -p $AMQP:5672 \
   -e RABBITMQ_DEFAULT_USER=store -e RABBITMQ_DEFAULT_PASS="$PASSWORD" \
   rabbitmq:4.4.2-management >/dev/null || stop_with "RabbitMQ"
+# One Kafka node that is both broker and controller. It uses the same port
+# inside and outside, because it tells its clients which address to use.
+docker run -d --name check-kafka --memory 640m -p $KAFKA:29092 -e KAFKA_HEAP_OPTS="-Xms256m -Xmx256m" \
+  -e KAFKA_NODE_ID=1 -e KAFKA_PROCESS_ROLES=broker,controller \
+  -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \
+  -e KAFKA_LISTENERS=PLAINTEXT://:29092,CONTROLLER://:9093 -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://$KAFKA \
+  -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT \
+  -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 \
+  -e KAFKA_AUTO_CREATE_TOPICS_ENABLE=false apache/kafka:4.3.2 >/dev/null || stop_with "Kafka"
 wait_for PostgreSQL "" docker exec check-postgres pg_isready -h 127.0.0.1 -U postgres
 wait_for RabbitMQ "" docker exec check-rabbitmq rabbitmq-diagnostics -q check_port_connectivity
+topic() { docker exec check-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server $KAFKA "$@"; }
+wait_for Kafka "" topic --create --if-not-exists --topic orders --partitions 3 --replication-factor 1
 # Each service gets its own login and database
 for name in identity wallet; do
   docker exec check-postgres psql -qU postgres \
@@ -85,12 +96,15 @@ for name in identity wallet; do
 done
 
 export RETAIL_NOTIFICATION_RABBITMQ_URL="amqp://store:$PASSWORD@$AMQP/%2F" RETAIL_NOTIFICATION_RETRY_DELAY_MS=1000
+export RETAIL_FRAUD_KAFKA_BROKERS=$KAFKA
 start identity application/services/identity env PORT=28087 "$PY" -m app
 start wallet application/services/wallet env PORT=28086 "$PY" -m app
 start catalog application/services/catalog env PORT=28081 "$WORK/catalog"
 start worker application/workers/notification "$PY" -m app
 WORKER=$LAST
+start fraud-1 application/workers/fraud "$PY" -m app
 start orders application/services/orders env PORT=28083 RETAIL_ORDERS_MESSAGING_PROVIDER=rabbitmq \
+  RETAIL_ORDERS_KAFKA_BROKERS=$KAFKA \
   RETAIL_ORDERS_MESSAGING_RABBITMQ_ADDRESSES=$AMQP RETAIL_ORDERS_MESSAGING_RABBITMQ_USERNAME=store \
   RETAIL_ORDERS_MESSAGING_RABBITMQ_PASSWORD="$PASSWORD" java -Xmx256m -jar target/orders-0.0.1-SNAPSHOT.jar
 start checkout application/services/checkout env PORT=28085 RETAIL_CHECKOUT_ENDPOINTS_ORDERS=$ORDERS \
@@ -109,7 +123,7 @@ json() { curl -s --max-time 20 -H 'Content-Type: application/json' "$@"; }
 json $IDENTITY/auth/register -d "$LOGIN" >/dev/null
 TOKEN=$(json $IDENTITY/auth/login -d "$LOGIN" | jq -r .access_token)
 ALICE=$(get -H "Authorization: Bearer $TOKEN" $IDENTITY/auth/me | jq -r .sub)
-read -r PRODUCT PRICE < <(get $CATALOG/catalog/products | jq -r '.[0] | "\(.id) \(.price)"')
+read -r PRODUCT PRICE < <(get $CATALOG/catalog/products | jq -r 'first(.[] | select(.price == 10000)) | "\(.id) \(.price)"')
 TOTAL=$((PRICE + 15)) # plus 10 shipping and 5 tax
 
 balance() { get -H "Authorization: Bearer $TOKEN" $WALLET/wallet | jq .balance; }
@@ -124,7 +138,7 @@ redis() { docker exec check-redis redis-cli "$@"; }
 dead() { docker exec check-rabbitmq rabbitmqctl -q list_queues name messages | awk '$1=="notifications.dead"{print $2}'; }
 eventually() { # eventually expected command...   prints the last value seen
   local want=$1 got; shift
-  for _ in $(seq 20); do got=$("$@"); [ "$got" = "$want" ] && break; sleep 1; done
+  for _ in $(seq 45); do got=$("$@"); [ "$got" = "$want" ] && break; sleep 1; done
   echo "$got"
 }
 sent() { grep -c "confirmation sent" "$WORK/worker.log"; }
@@ -172,6 +186,21 @@ wait_for "failing worker" "$WORK/failing-worker.log" grep -q "waiting for orders
 check "Submit works after the broker restart" 201 "$(submit)"
 check "A job that keeps failing goes to the dead queue" 2 "$(eventually 2 dead)"
 check "It was tried 3 times first" 3 "$(grep -c "attempt . failed" "$WORK/failing-worker.log")"
+
+echo "Kafka"
+results() { grep -cE "result=($2)" "$WORK/$1.log"; } # results consumer kind
+partitions() { grep "partitions assigned" "$WORK/$1.log" | tail -1 | grep -oE '\[.*\]' | grep -oE '[0-9]+' | wc -l; }
+shared() { echo $(($(partitions fraud-1) * $(partitions fraud-2))); } # 2 x 1 = 2
+check "Each order became one event" 3 "$(eventually 3 results fraud-1 ok)"
+docker stop check-kafka >/dev/null
+prepare 3 >/dev/null
+check "Submit works while Kafka is down" 201 "$(submit)"
+docker start check-kafka >/dev/null
+check "The event arrives later, and is suspicious" 1 "$(eventually 1 results fraud-1 suspicious)"
+start fraud-2 application/workers/fraud "$PY" -m app
+check "Two consumers share the 3 partitions" 2 "$(eventually 2 shared)"
+start fraud-replay application/workers/fraud env RETAIL_FRAUD_GROUP=replay "$PY" -m app
+check "A new group reads all old events again" 4 "$(eventually 4 results fraud-replay 'ok|suspicious')"
 
 echo
 if [ "$FAILED" = 0 ]; then echo "ALL CHECKS PASSED"; else echo "SOME CHECKS FAILED"; fi

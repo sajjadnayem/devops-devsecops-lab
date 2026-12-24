@@ -42,3 +42,4 @@ List every change to an imported service here.
 | `checkout` | Charges the wallet before creating an order, and refunds if orders refuses. Takes prices from catalog. Both are off without an endpoint | 2.5, 2.6 |
 | `checkout` | Redis: checkouts expire, prices are cached, and commands fail fast. Missing address or email is `400` before any payment | 2.6 |
 | `orders` | Removed the non-durable queue that nothing read. RabbitMQ 4.3 and later refuse to create it | 2.7 |
+| `orders` | Outbox table and a relay that sends order events to Kafka. Off without a broker address | 2.8 |

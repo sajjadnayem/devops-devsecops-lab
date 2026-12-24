@@ -76,7 +76,7 @@ The first two ran in the Codespace. The others are automatic tests, run by Claud
 |---|---|---|
 | Every payment check failed with `402` | The test wallet had 10000, and the product cost 10015 with shipping and tax | More money in the test. The wallet was right |
 
-One wrong assumption caused ten failed checks. Look for the first failure before you look at the rest.
+One wrong assumption caused eleven failed checks. Look for the first failure before you look at the rest.
 
 ## 9. Security and known limits
 
