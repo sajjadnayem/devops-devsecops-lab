@@ -17,7 +17,7 @@
  */
 
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsInt, Min } from 'class-validator';
+import { IsString, IsInt, Max, Min } from 'class-validator';
 
 export class ItemRequest {
   @IsString()
@@ -29,7 +29,8 @@ export class ItemRequest {
   name: string;
 
   @IsInt()
-  @Min(0)
+  @Min(1)
+  @Max(1000)
   @ApiProperty({ type: 'integer' })
   quantity: number;
 

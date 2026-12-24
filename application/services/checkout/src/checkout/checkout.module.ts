@@ -27,6 +27,7 @@ import {
   RedisCheckoutRepository,
 } from './repositories';
 import { MockShippingService } from './shipping';
+import { FeatureFlags } from '../common/FeatureFlags';
 import { createRedis } from '../common/redis';
 import { PriceService } from './catalog/PriceService';
 import { WalletService } from './wallet/WalletService';
@@ -85,6 +86,18 @@ const priceServiceProvider = {
   inject: [ConfigService],
 };
 
+const featureFlagsProvider = {
+  provide: FeatureFlags,
+  useFactory: (configService: ConfigService) =>
+    new FeatureFlags(
+      configService.get('features'),
+      configService.get('persistence.provider') === 'redis'
+        ? createRedis(configService.get('persistence.redis.url'))
+        : undefined,
+    ),
+  inject: [ConfigService],
+};
+
 const shippingServiceProvider = {
   provide: 'ShippingService',
   useFactory: (configService: ConfigService) => {
@@ -136,6 +149,7 @@ const repositoryProvider = {
     shippingServiceProvider,
     walletServiceProvider,
     priceServiceProvider,
+    featureFlagsProvider,
     repositoryProvider,
     CheckoutService,
   ],

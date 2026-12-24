@@ -25,6 +25,7 @@ import com.amazon.sample.orders.web.payload.Order;
 import com.amazon.sample.orders.web.payload.OrderMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
@@ -55,14 +56,12 @@ public class OrderController {
   @PostMapping(produces = { "application/json" })
   @Operation(summary = "Create an order", operationId = "createOrder")
   public ExistingOrder order(
-    @RequestBody Order orderRequest,
+    @Valid @RequestBody Order orderRequest,
     @RequestHeader(
       name = "Idempotency-Key",
       required = false
     ) String idempotencyKey
   ) {
-    log.debug("Creating order {}", orderRequest);
-
     if (
       idempotencyKey != null &&
       (idempotencyKey.isBlank() || idempotencyKey.length() > MAX_KEY_LENGTH)
@@ -84,7 +83,6 @@ public class OrderController {
   public List<ExistingOrder> order() {
     return this.service.list()
       .stream()
-      .peek(o -> System.out.println("Order: " + o))
       .map(this.orderMapper::toExistingOrder)
       .collect(Collectors.toList());
   }

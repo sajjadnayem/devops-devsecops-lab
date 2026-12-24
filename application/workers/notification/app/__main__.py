@@ -4,10 +4,11 @@ import logging
 import signal
 import threading
 
+from app import logs
 from app.config import Settings
 from app.worker import run
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+logs.setup("notification")
 logging.getLogger("pika").setLevel(logging.CRITICAL)
 
 stop = threading.Event()

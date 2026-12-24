@@ -14,6 +14,7 @@ from pika.adapters.blocking_connection import BlockingChannel
 from pika.exceptions import AMQPChannelError, AMQPConnectionError
 
 from app.config import Settings
+from app.logs import accept_id, request_id
 
 log = logging.getLogger("notification")
 
@@ -80,7 +81,8 @@ def move_to_dead(channel: BlockingChannel, tag: int, body: bytes, reason: str) -
         DEAD_QUEUE,
         body,
         pika.BasicProperties(
-            delivery_mode=pika.DeliveryMode.Persistent, headers={"x-reason": reason}
+            delivery_mode=pika.DeliveryMode.Persistent,
+            headers={"x-reason": reason, "x-request-id": request_id.get()},
         ),
         mandatory=True,
     )
@@ -95,6 +97,8 @@ def handle(
     body: bytes,
     settings: Settings,
 ) -> None:
+    # The same ID that the customer's request had
+    request_id.set(accept_id((properties.headers or {}).get("x-request-id")))
     try:
         order = order_id(body)
     except ValueError as error:

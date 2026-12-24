@@ -1,12 +1,11 @@
 """Starts the service: python -m app"""
 
-import logging
-
 import uvicorn
 
+from app import logs
 from app.config import ServerSettings
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+logs.setup("wallet")
 
 settings = ServerSettings()
 uvicorn.run(

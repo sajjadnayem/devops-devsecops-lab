@@ -8,6 +8,7 @@ from collections import OrderedDict
 from confluent_kafka import Consumer, KafkaException, Message
 
 from app.config import Settings
+from app.logs import accept_id, request_id
 
 log = logging.getLogger("fraud")
 
@@ -26,6 +27,8 @@ class Checker:
         try:
             event = json.loads(value or b"")
             event_id, kind = event["id"], event["type"]
+            # The same ID that the customer's request had
+            request_id.set(accept_id(event.get("requestId")))
             if kind != "order.created":
                 return "ignored"  # a new kind of event must not stop us
             order, total = event["orderId"], int(event["total"])

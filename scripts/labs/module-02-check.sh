@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts the services of milestones 2.3 to 2.8 with their databases, tests them
+# Starts the services of milestones 2.3 to 2.10 with their databases, tests them
 # together, and removes everything it started. Uses its own ports and containers.
 # Usage: bash scripts/labs/module-02-check.sh
 set -uo pipefail
@@ -12,7 +12,7 @@ cleanup() {
   echo "Cleaning up..."
   [ ${#PIDS[@]} -gt 0 ] && kill "${PIDS[@]}" 2>/dev/null
   wait 2>/dev/null
-  docker rm -fv check-postgres check-redis check-rabbitmq check-kafka >/dev/null 2>&1
+  docker rm -fv check-postgres check-redis check-rabbitmq check-kafka check-gateway >/dev/null 2>&1
   if [ "$FAILED" = 0 ]; then rm -rf "$WORK"; else echo "Logs are in $WORK"; fi
 }
 trap cleanup EXIT
@@ -60,22 +60,24 @@ PASSWORD=$(openssl rand -hex 16)
 CREDIT=100000
 PG=127.0.0.1:25432 REDIS=127.0.0.1:26379 AMQP=127.0.0.1:25672 KAFKA=127.0.0.1:29092
 CATALOG=http://127.0.0.1:28081 ORDERS=http://127.0.0.1:28083 CHECKOUT=http://127.0.0.1:28085
-WALLET=http://127.0.0.1:28086 IDENTITY=http://127.0.0.1:28087
+WALLET=http://127.0.0.1:28086 IDENTITY=http://127.0.0.1:28087 GATEWAY=http://127.0.0.1:28080
 
 echo "Building (the first time takes a few minutes)..."
 (cd application/services/catalog && go build -o "$WORK/catalog" .) >"$WORK/build-catalog.log" 2>&1 & B1=$!
-(cd application/services/orders && ./mvnw -q package -Dtest='OrderOutboxTests,OrderServiceIdempotencyTests') >"$WORK/build-orders.log" 2>&1 & B2=$!
+(cd application/services/orders && ./mvnw -q package -Dtest='OrderOutboxTests,OrderServiceIdempotencyTests,CheckoutContractTests') >"$WORK/build-orders.log" 2>&1 & B2=$!
 (cd application/services/checkout && yarn install --immutable && yarn build) >"$WORK/build-checkout.log" 2>&1 & B3=$!
 (python3 -m venv "$WORK/venv" && "$WORK/venv/bin/pip" install -q \
   -r application/services/identity/requirements.txt -r application/services/wallet/requirements.txt \
   -r application/workers/notification/requirements.txt -r application/workers/fraud/requirements.txt) >"$WORK/build-python.log" 2>&1 & B4=$!
 (docker pull -q postgres:17.12 && docker pull -q redis:8.12.2 &&
-  docker pull -q rabbitmq:4.4.2-management && docker pull -q apache/kafka:4.3.2) >"$WORK/build-images.log" 2>&1 & B5=$!
+  docker pull -q rabbitmq:4.4.2-management && docker pull -q apache/kafka:4.3.2 && docker pull -q nginx:1.30.9-alpine) >"$WORK/build-images.log" 2>&1 & B5=$!
+(cd application/frontend/account && npm ci --no-audit --no-fund && npm run build) >"$WORK/build-account.log" 2>&1 & B6=$!
 wait $B1 || stop_with "catalog build" "$WORK/build-catalog.log"
 wait $B2 || stop_with "orders build" "$WORK/build-orders.log"
 wait $B3 || stop_with "checkout build" "$WORK/build-checkout.log"
 wait $B4 || stop_with "python packages" "$WORK/build-python.log"
 wait $B5 || stop_with "container images" "$WORK/build-images.log"
+wait $B6 || stop_with "account app build" "$WORK/build-account.log"
 PY=$WORK/venv/bin/python
 
 echo "Starting databases and services..."
@@ -125,14 +127,22 @@ start catalog application/services/catalog env PORT=28081 "$WORK/catalog"
 start worker application/workers/notification "$PY" -m app
 WORKER=$LAST
 start fraud-1 application/workers/fraud "$PY" -m app
-start orders application/services/orders env PORT=28083 RETAIL_ORDERS_MESSAGING_PROVIDER=rabbitmq \
+start orders application/services/orders env PORT=28083 LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash RETAIL_ORDERS_MESSAGING_PROVIDER=rabbitmq \
   RETAIL_ORDERS_KAFKA_BROKERS=$KAFKA \
   RETAIL_ORDERS_MESSAGING_RABBITMQ_ADDRESSES=$AMQP RETAIL_ORDERS_MESSAGING_RABBITMQ_USERNAME=store \
   RETAIL_ORDERS_MESSAGING_RABBITMQ_PASSWORD="$PASSWORD" java -Xmx256m -jar target/orders-0.0.1-SNAPSHOT.jar
-start checkout application/services/checkout env PORT=28085 RETAIL_CHECKOUT_ENDPOINTS_ORDERS=$ORDERS \
+start checkout application/services/checkout env PORT=28085 RETAIL_CHECKOUT_LOG_FORMAT=json RETAIL_CHECKOUT_ENDPOINTS_ORDERS=$ORDERS \
   RETAIL_CHECKOUT_ENDPOINTS_WALLET=$WALLET RETAIL_CHECKOUT_WALLET_SERVICE_KEY="$SECRET" \
   RETAIL_CHECKOUT_ENDPOINTS_CATALOG=$CATALOG RETAIL_CHECKOUT_PERSISTENCE_PROVIDER=redis \
   RETAIL_CHECKOUT_PERSISTENCE_REDIS_URL=redis://$REDIS node dist/main
+# Files are copied in, not mounted, so the container needs nothing from the host
+docker create --name check-gateway --network host --memory 64m -e GATEWAY_PORT=28080 \
+  -e WEB_ROOT=/usr/share/nginx/html -e IDENTITY_ADDRESS=127.0.0.1:28087 -e WALLET_ADDRESS=127.0.0.1:28086 \
+  -e UI_ADDRESS=127.0.0.1:28088 nginx:1.30.9-alpine >/dev/null &&
+  docker cp -q application/gateway/. check-gateway:/etc/nginx/templates/ &&
+  docker cp -q application/frontend/account/dist/. check-gateway:/usr/share/nginx/html/account/ &&
+  docker start check-gateway >/dev/null || stop_with "gateway"
+ready gateway check-gateway wget -qO- $GATEWAY/gateway-health
 wait_for identity "$WORK/identity.log" get $IDENTITY/health/ready
 wait_for wallet "$WORK/wallet.log" get $WALLET/health/ready
 wait_for catalog "$WORK/catalog.log" get $CATALOG/health
@@ -150,12 +160,12 @@ TOTAL=$((PRICE + 15)) # plus 10 shipping and 5 tax
 
 balance() { get -H "Authorization: Bearer $TOKEN" $WALLET/wallet | jq .balance; }
 orders() { curl -s $ORDERS/orders | jq length; }
-prepare() { # prepare quantity. The price sent is a lie on purpose.
+prepare() { # prepare quantity [city]. The price sent is a lie on purpose.
   json $CHECKOUT/checkout/"$ALICE"/update -d "{\"items\":[{\"id\":\"$PRODUCT\",\"name\":\"x\",\"quantity\":$1,\"price\":1}],
-    \"shippingAddress\":{\"firstName\":\"Alice\",\"lastName\":\"Lee\",\"address1\":\"1 Main St\",\"city\":\"Dhaka\",
+    \"shippingAddress\":{\"firstName\":\"Alice\",\"lastName\":\"Lee\",\"address1\":\"1 Main St\",\"city\":\"${2-Dhaka}\",
     \"state\":\"DH\",\"zip\":\"1000\",\"email\":\"alice@example.com\"},\"deliveryOptionToken\":\"priority-mail\"}"
 }
-submit() { json -o /dev/null -w '%{http_code}' -X POST $CHECKOUT/checkout/"$ALICE"/submit; }
+submit() { json "$@" -o /dev/null -w '%{http_code}' -X POST $CHECKOUT/checkout/"$ALICE"/submit; }
 redis() { docker exec check-redis redis-cli "$@"; }
 dead() { docker exec check-rabbitmq rabbitmqctl -q list_queues name messages | awk '$1=="notifications.dead"{print $2}'; }
 eventually() { # eventually expected command...   prints the last value seen
@@ -171,7 +181,7 @@ check "A new wallet has the opening credit" $CREDIT "$(balance)"
 check "The catalog price is used, not the one sent" $TOTAL "$(prepare 1 | jq .total)"
 check "Submit works" 201 "$(submit)"
 check "The wallet paid the total" $((CREDIT - TOTAL)) "$(balance)"
-prepare 10000 >/dev/null
+prepare 1000 >/dev/null
 check "Too expensive is refused" 402 "$(submit)"
 check "No order was created for it" 1 "$(orders)"
 
@@ -191,8 +201,37 @@ prepare 1 >/dev/null
 TTL=$(redis TTL "checkout:$ALICE")
 check "An unfinished checkout expires" yes "$([ "$TTL" -gt 0 ] && echo yes || echo "TTL $TTL")"
 
+echo "Account app and gateway"
+code() { curl -s -o /dev/null --max-time 20 -w '%{http_code}' "$@"; }
+check "The account page loads" 200 "$(code $GATEWAY/account/)"
+check "Sign-in works through the gateway" 200 "$(code -H 'Content-Type: application/json' -d "$LOGIN" $GATEWAY/api/auth/login)"
+check "The wallet works through the gateway" 200 "$(code -H "Authorization: Bearer $TOKEN" $GATEWAY/api/wallet)"
+for path in /proxy/orders "/proxy;x/orders" /utility/panic /api/charges; do
+  check "Not public: $path" 404 "$(code "$GATEWAY$path")"
+done
+check "Password guessing is slowed down" yes "$(for _ in $(seq 10); do
+  code -H 'Content-Type: application/json' -d '{"email":"alice@example.com","password":"wrong"}' $GATEWAY/api/auth/login; echo
+done | grep -q 429 && echo yes || echo no)"
+
+echo "Validation, feature flag and request ID"
+check "A negative quantity is refused" 400 "$(prepare -1 | jq .statusCode)"
+BEFORE=$(balance)
+prepare 1 "" >/dev/null
+check "An address without a city is refused by orders" 502 "$(submit)"
+check "The payment was refunded" "$BEFORE" "$(balance)"
+redis SET feature:free-shipping on >/dev/null
+check "Free shipping, switched on while running" $((TOTAL - 10)) "$(prepare 1 | jq .total)"
+redis DEL feature:free-shipping >/dev/null
+prepare 1 >/dev/null
+TRACE=trace-$(openssl rand -hex 8)
+check "An order with a known request ID" 201 "$(submit -H "X-Request-ID: $TRACE")"
+traced() { local found=(); for name in checkout wallet orders worker fraud-1; do grep -q "$TRACE" "$WORK/$name.log" && found+=("$name"); done; echo "${found[*]}"; }
+check "The ID is in the log of every service" "checkout wallet orders worker fraud-1" "$(eventually "checkout wallet orders worker fraud-1" traced)"
+prepare 1 >/dev/null
+
 echo "RabbitMQ"
-check "Each order sent one confirmation" 2 "$(eventually 2 sent)"
+check "Each order sent one confirmation" "$(orders)" "$(eventually "$(orders)" sent)"
+
 "$PY" -W ignore::DeprecationWarning - <<'P'
 import os, pika
 with pika.BlockingConnection(pika.URLParameters(os.environ["RETAIL_NOTIFICATION_RABBITMQ_URL"])) as c:
@@ -213,7 +252,7 @@ echo "Kafka"
 results() { grep -cE "result=($2)" "$WORK/$1.log"; } # results consumer kind
 partitions() { grep "partitions assigned" "$WORK/$1.log" | tail -1 | grep -oE '\[.*\]' | grep -oE '[0-9]+' | wc -l; }
 shared() { echo $(($(partitions fraud-1) * $(partitions fraud-2))); } # 2 x 1 = 2
-check "Each order became one event" 3 "$(eventually 3 results fraud-1 ok)"
+check "Each order became one event" "$(orders)" "$(eventually "$(orders)" results fraud-1 ok)"
 docker stop check-kafka >/dev/null
 prepare 3 >/dev/null
 check "Submit works while Kafka is down" 201 "$(submit)"
@@ -222,7 +261,13 @@ check "The event arrives later, and is suspicious" 1 "$(eventually 1 results fra
 start fraud-2 application/workers/fraud "$PY" -m app
 check "Two consumers share the 3 partitions" 2 "$(eventually 2 shared)"
 start fraud-replay application/workers/fraud env RETAIL_FRAUD_GROUP=replay "$PY" -m app
-check "A new group reads all old events again" 4 "$(eventually 4 results fraud-replay 'ok|suspicious')"
+check "A new group reads all old events again" "$(orders)" "$(eventually "$(orders)" results fraud-replay 'ok|suspicious')"
+
+echo
+echo "One order, followed by its request ID"
+for name in checkout wallet orders worker fraud-1; do
+  grep -h "$TRACE" "$WORK/$name.log" | jq -r --arg name "$name" '"  \($name): \(.message)"' | cut -c1-110
+done
 
 echo
 if [ "$FAILED" = 0 ]; then echo "ALL CHECKS PASSED"; else echo "SOME CHECKS FAILED"; fi

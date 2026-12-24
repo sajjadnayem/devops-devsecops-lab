@@ -18,24 +18,41 @@
 
 package com.amazon.sample.orders.web.payload;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
 public class ShippingAddress {
 
+  @NotBlank
+  @Size(max = 255)
   private String firstName;
 
+  @NotBlank
+  @Size(max = 255)
   private String lastName;
 
+  @NotBlank
+  @Size(max = 255)
   private String email;
 
+  @NotBlank
+  @Size(max = 255)
   private String address1;
 
+  @Size(max = 255)
   private String address2;
 
+  @NotBlank
+  @Size(max = 255)
   private String city;
 
+  @NotBlank
+  @Size(max = 255)
   private String zipCode;
 
+  @NotBlank
+  @Size(max = 255)
   private String state;
 }

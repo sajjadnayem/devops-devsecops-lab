@@ -19,6 +19,7 @@
 import { Checkout } from '../models/Checkout';
 import { ExistingOrder, Order, OrdersApi } from '../../clients/orders/api';
 import { CallSettings, ResilientClient } from '../../common/ResilientClient';
+import { requestIdHeader } from '../../common/request-context';
 import { IOrdersService } from './IOrdersService';
 
 export class HttpOrdersService implements IOrdersService {
@@ -31,6 +32,7 @@ export class HttpOrdersService implements IOrdersService {
     // Each request gets its own timer, covering the connection and the reply.
     this.ordersApi.addInterceptor((options) => {
       options.signal = AbortSignal.timeout(settings.timeoutMs);
+      Object.assign(options.headers, requestIdHeader());
     });
   }
 
@@ -62,7 +64,12 @@ export class HttpOrdersService implements IOrdersService {
         zipCode: checkout.shippingAddress.zip,
         state: checkout.shippingAddress.state,
       },
-      items: checkout.items,
+      items: checkout.items.map((item) => ({
+        id: item.id,
+        quantity: item.quantity,
+        unitCost: item.price,
+        totalCost: item.totalCost,
+      })),
     };
   }
 }

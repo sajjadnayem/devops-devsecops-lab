@@ -5,6 +5,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { CircuitBreaker } from './CircuitBreaker';
+import { requestIdHeader } from './request-context';
 
 const FIRST_RETRY_WAIT_MS = 200;
 
@@ -89,7 +90,11 @@ export class ResilientClient {
   ): Promise<T> {
     const response = await fetch(url, {
       method: options.body ? 'POST' : 'GET',
-      headers: { 'Content-Type': 'application/json', ...options.headers },
+      headers: {
+        'Content-Type': 'application/json',
+        ...requestIdHeader(),
+        ...options.headers,
+      },
       body: options.body && JSON.stringify(options.body),
       signal: AbortSignal.timeout(this.settings.timeoutMs),
     });

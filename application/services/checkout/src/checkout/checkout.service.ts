@@ -34,6 +34,7 @@ import { IShippingService } from './shipping';
 import { ICheckoutRepository } from './repositories';
 import { Item } from './models/Item';
 import { ShippingRates } from './models/ShippingRates';
+import { FeatureFlags } from '../common/FeatureFlags';
 import { RefusedException } from '../common/ResilientClient';
 import { PriceService } from './catalog/PriceService';
 import { WalletService } from './wallet/WalletService';
@@ -49,6 +50,7 @@ export class CheckoutService {
     @Inject('ShippingService') private shippingService: IShippingService,
     @Inject('WalletService') private walletService: WalletService | null,
     @Inject('PriceService') private priceService: PriceService | null,
+    private features: FeatureFlags,
   ) {}
 
   async get(customerId: string): Promise<Checkout> {
@@ -90,6 +92,9 @@ export class CheckoutService {
       shippingRates = await this.shippingService.getShippingRates(request);
 
       if (shippingRates) {
+        if (await this.features.isOn('free-shipping')) {
+          shippingRates.rates.forEach((rate) => (rate.amount = 0));
+        }
         for (let i = 0; i < shippingRates.rates.length; i++) {
           if (shippingRates.rates[i].token == request.deliveryOptionToken) {
             shipping = shippingRates.rates[i].amount;
@@ -126,9 +131,11 @@ export class CheckoutService {
       throw new NotFoundException('Checkout not found');
     }
 
-    // Checked before any money moves, because orders cannot be saved without it
-    if (!checkout.shippingAddress?.email) {
-      throw new BadRequestException('A shipping address with email is needed');
+    // Checked before any money moves, because orders cannot be saved without them
+    if (!checkout.shippingAddress?.email || !checkout.items?.length) {
+      throw new BadRequestException(
+        'Items and a shipping address with email are needed',
+      );
     }
 
     // A repeated submit reuses the key, so it pays once and orders once

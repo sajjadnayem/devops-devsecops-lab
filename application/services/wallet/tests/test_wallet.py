@@ -1,8 +1,10 @@
 """Needs an empty PostgreSQL database, set with the RETAIL_WALLET_DB_ variables."""
 
+import json
 import os
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 from alembic import command
@@ -101,3 +103,29 @@ def test_unbalanced_transfer_is_refused(client, customer):
             "INSERT INTO entries (transfer_id, account_id, amount) "
             "SELECT id, customer_account_id, 5 FROM transfers LIMIT 1"
         ))
+
+
+def test_contract_with_checkout(client):
+    """Checkout's own tests use the same file."""
+    path = Path(__file__).parents[3] / "contracts" / "checkout-wallet.json"
+    contract = json.loads(path.read_text())
+    request, codes = contract["request"], contract["statusCodes"]
+    owner = request["body"]["customer_id"]
+    headers = request["headers"] | {request["secretHeader"]: SERVICE_KEY}
+
+    reply = client.post("/charges", json=request["body"], headers=headers)
+    assert reply.status_code == codes["notEnoughMoney"]
+
+    app.dependency_overrides[customer_id] = lambda: owner
+    client.post("/wallet/top-ups", json={"amount": 1000}, headers=key("contract"))
+    app.dependency_overrides.clear()
+    reply = client.post("/charges", json=request["body"], headers=headers)
+    assert reply.status_code == codes["paid"]
+
+
+def test_request_id_is_kept_or_replaced(client):
+    def returned(value):
+        return client.get("/health/live", headers={"X-Request-ID": value}).headers["x-request-id"]
+
+    assert returned("test-request-1") == "test-request-1"
+    assert returned('forged", "level": "x') != 'forged", "level": "x'

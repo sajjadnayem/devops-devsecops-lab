@@ -1,0 +1,76 @@
+# The one public entrance. The nginx image replaces ${NAMES} at startup from
+# environment variables. $names in lower case belong to nginx.
+
+# Six sign-ins or registrations at once, then ten a minute for each address
+limit_req_zone $binary_remote_addr zone=login:1m rate=10r/m;
+limit_req_status 429;
+
+log_format json escape=json
+  '{"time":"$time_iso8601","service":"gateway","requestId":"$request_id",'
+  '"method":"$request_method","path":"$uri","status":$status,'
+  '"seconds":$request_time,"upstream":"$upstream_addr","bytes":$body_bytes_sent}';
+
+server {
+  listen ${GATEWAY_PORT};
+  access_log /dev/stdout json;
+  server_tokens off;
+  absolute_redirect off;
+  client_max_body_size 100k;
+
+  # Every request starts here, so the ID is always ours, never the visitor's
+  proxy_set_header X-Request-ID $request_id;
+  proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-For $remote_addr;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_hide_header X-Request-ID;
+  proxy_connect_timeout 2s;
+  proxy_read_timeout 20s;
+
+  add_header X-Request-ID $request_id always;
+  add_header X-Content-Type-Options nosniff always;
+  add_header X-Frame-Options DENY always;
+  add_header Referrer-Policy same-origin always;
+
+  # Parts of the store that must never be public: /proxy lists every order with
+  # its address, /utility and /chaos can break the service
+  location ~* "^/(proxy|utility|chaos|actuator|topology)([/;]|$)" {
+    return 404;
+  }
+
+  # Only these paths of identity and wallet are public. Charges are not.
+  location /api/auth/ {
+    limit_req zone=login burst=5 nodelay;
+    proxy_pass http://${IDENTITY_ADDRESS}/auth/;
+  }
+  location = /api/wallet {
+    proxy_pass http://${WALLET_ADDRESS}/wallet;
+  }
+  location = /api/wallet/top-ups {
+    proxy_pass http://${WALLET_ADDRESS}/wallet/top-ups;
+  }
+  location /api/ {
+    return 404;
+  }
+
+  location = /account {
+    return 302 /account/;
+  }
+  location /account/ {
+    root ${WEB_ROOT};
+    try_files $uri /account/index.html;
+    # add_header here replaces the list above, so it is repeated
+    add_header Content-Security-Policy "default-src 'self'; frame-ancestors 'none'" always;
+    add_header X-Request-ID $request_id always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy same-origin always;
+  }
+
+  location = /gateway-health {
+    access_log off;
+    return 200 "UP\n";
+  }
+
+  location / {
+    proxy_pass http://${UI_ADDRESS};
+  }
+}

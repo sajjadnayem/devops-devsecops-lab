@@ -55,8 +55,6 @@ public class OrderService extends AbstractRelationalEventListener<OrderEntity> {
    * that was saved the first time. An order without a key is always saved.
    */
   public OrderEntity create(OrderEntity order) {
-    System.out.println(order);
-
     Optional<OrderEntity> earlier = findEarlier(order.getIdempotencyKey());
     if (earlier.isPresent()) {
       return earlier.get();
@@ -66,6 +64,7 @@ public class OrderService extends AbstractRelationalEventListener<OrderEntity> {
       return transaction.execute(status -> {
         OrderEntity saved = repository.save(order);
         outbox.ifPresent(o -> o.add(saved));
+        log.info("Order created: {}", saved.getId());
         return saved;
       });
     } catch (RuntimeException e) {

@@ -65,6 +65,10 @@ export default () => ({
       ),
     },
   },
+  // Features that are on unless Redis says otherwise
+  features: (process.env.RETAIL_CHECKOUT_FEATURES || '')
+    .split(',')
+    .map((name) => name.trim()),
   endpoints: {
     orders: process.env.RETAIL_CHECKOUT_ENDPOINTS_ORDERS || '',
     wallet: process.env.RETAIL_CHECKOUT_ENDPOINTS_WALLET || '',

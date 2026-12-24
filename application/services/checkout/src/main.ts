@@ -22,13 +22,21 @@ import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { CheckoutModule } from './checkout/checkout.module';
+import { JsonLogger, requestIdMiddleware } from './common/request-context';
 
 async function bootstrap() {
   // Start SDK before nestjs factory create
   await otelSDK.start();
 
-  const app = await NestFactory.create(AppModule);
-  app.useGlobalPipes(new ValidationPipe());
+  const app = await NestFactory.create(AppModule, {
+    logger:
+      process.env.RETAIL_CHECKOUT_LOG_FORMAT === 'json'
+        ? new JsonLogger()
+        : undefined,
+  });
+  app.use(requestIdMiddleware);
+  // Fields that are not in the schema are removed
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 
   const config = new DocumentBuilder()
     .setTitle('Checkout service')

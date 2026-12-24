@@ -1,3 +1,4 @@
+import { FeatureFlags } from '../common/FeatureFlags';
 import { RefusedException } from '../common/ResilientClient';
 import { PriceService } from './catalog/PriceService';
 import { CheckoutService } from './checkout.service';
@@ -10,6 +11,7 @@ describe('CheckoutService', () => {
   const orders = { create: jest.fn() };
   const wallet = { charge: jest.fn(), refund: jest.fn() };
   const prices = { price: jest.fn() };
+  const flags = { isOn: jest.fn() };
   let service: CheckoutService;
 
   beforeEach(() => {
@@ -22,6 +24,7 @@ describe('CheckoutService', () => {
       new MockShippingService(''),
       wallet as unknown as WalletService,
       prices as unknown as PriceService,
+      flags as unknown as FeatureFlags,
     );
   });
 
@@ -36,6 +39,12 @@ describe('CheckoutService', () => {
     const checkout = await prepare();
     expect(checkout.subtotal).toBe(200);
     expect(checkout.items[0].price).toBe(100);
+  });
+
+  it('makes shipping free when the feature is on', async () => {
+    const { total } = await prepare();
+    flags.isOn.mockResolvedValue(true);
+    expect((await prepare()).total).toBe(total - 10);
   });
 
   it('charges the total before it creates the order', async () => {

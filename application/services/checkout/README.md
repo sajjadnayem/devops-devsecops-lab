@@ -25,6 +25,8 @@ The following environment variables are available for configuring the service:
 | `RETAIL_CHECKOUT_WALLET_SERVICE_KEY`    | Secret shared with the wallet. Required with a wallet endpoint           | `""`        |
 | `RETAIL_CHECKOUT_ENDPOINTS_CATALOG`     | The endpoint of the catalog API. If empty, prices are not checked        | `""`        |
 | `RETAIL_CHECKOUT_CATALOG_CACHE_SECONDS` | How long Redis keeps a product price                                     | `60`        |
+| `RETAIL_CHECKOUT_LOG_FORMAT`            | `json` for one JSON object per line. Anything else gives readable text   | `""`        |
+| `RETAIL_CHECKOUT_FEATURES`              | Features that are on, separated by commas. Known: `free-shipping`. Redis key `feature:<name>` with `on` or `off` decides first | `""` |
 | `RETAIL_CHECKOUT_SHIPPING_NAME_PREFIX`  | A string prefix that can be applied to the names of the shipping options | `""`        |
 
 The four limits that start with `RETAIL_CHECKOUT_ORDERS_` also exist for the wallet (`RETAIL_CHECKOUT_WALLET_`) and catalog (`RETAIL_CHECKOUT_CATALOG_`), with the same defaults.

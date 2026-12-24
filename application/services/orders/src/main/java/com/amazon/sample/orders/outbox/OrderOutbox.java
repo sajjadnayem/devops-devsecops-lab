@@ -20,6 +20,7 @@ package com.amazon.sample.orders.outbox;
 
 import com.amazon.sample.orders.entities.OrderEntity;
 import com.amazon.sample.orders.entities.OrderItemEntity;
+import com.amazon.sample.orders.web.RequestIdFilter;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
@@ -34,6 +35,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.producer.Producer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.clients.producer.RecordMetadata;
+import org.slf4j.MDC;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -81,6 +83,7 @@ public class OrderOutbox {
     event.put("id", UUID.randomUUID().toString());
     event.put("type", "order.created");
     event.put("time", Instant.now().toString());
+    event.put("requestId", MDC.get(RequestIdFilter.LOG_FIELD));
     event.put("orderId", order.getId());
     event.put(
       "total",

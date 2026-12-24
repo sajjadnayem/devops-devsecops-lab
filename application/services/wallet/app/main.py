@@ -19,6 +19,7 @@ from app import ledger
 from app.auth import customer_id, service_only
 from app.config import wallet_settings
 from app.db import Account, Transfer, engine, session
+from app.logs import RequestIdMiddleware
 
 log = logging.getLogger("wallet")
 
@@ -33,6 +34,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="wallet", lifespan=lifespan)
+app.add_middleware(RequestIdMiddleware)
 
 Database = Annotated[Session, Depends(session)]
 Customer = Annotated[str, Depends(customer_id)]

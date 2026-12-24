@@ -1,0 +1,9 @@
+{
+  "description": "What checkout sends to POST /charges. It reads only the status code",
+  "request": {
+    "headers": { "Idempotency-Key": "contract-key-1" },
+    "secretHeader": "X-Service-Key",
+    "body": { "customer_id": "alice", "amount": 265 }
+  },
+  "statusCodes": { "paid": 201, "notEnoughMoney": 402 }
+}
