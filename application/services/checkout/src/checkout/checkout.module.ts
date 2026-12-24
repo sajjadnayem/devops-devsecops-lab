@@ -33,7 +33,10 @@ const orderServiceProvider = {
   useFactory: (configService: ConfigService) => {
     const ordersEndpoint = configService.get('endpoints.orders');
     if (ordersEndpoint) {
-      return new HttpOrdersService(ordersEndpoint);
+      return new HttpOrdersService(
+        ordersEndpoint,
+        configService.get('orders.timeoutMs'),
+      );
     }
     return new MockOrdersService();
   },

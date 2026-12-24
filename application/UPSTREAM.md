@@ -32,4 +32,8 @@ The imported README files still mention some of these, such as `docker compose u
 
 ## Our changes
 
-None yet. List every change to an imported service here.
+List every change to an imported service here.
+
+| Service | Change | Milestone |
+|---|---|---|
+| `checkout` | Time limit on calls to orders: `504` when it passes, `502` when the call fails. Before, checkout set no limit and errors became `500` | 2.4 |

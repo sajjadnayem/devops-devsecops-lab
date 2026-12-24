@@ -16,6 +16,23 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+function integerSetting(
+  name: string,
+  defaultValue: number,
+  min: number,
+  max: number,
+): number {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') {
+    return defaultValue;
+  }
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new Error(`${name} must be a whole number from ${min} to ${max}`);
+  }
+  return value;
+}
+
 export default () => ({
   persistence: {
     provider: process.env.RETAIL_CHECKOUT_PERSISTENCE_PROVIDER || 'in-memory',
@@ -28,6 +45,14 @@ export default () => ({
   },
   endpoints: {
     orders: process.env.RETAIL_CHECKOUT_ENDPOINTS_ORDERS || '',
+  },
+  orders: {
+    timeoutMs: integerSetting(
+      'RETAIL_CHECKOUT_ORDERS_TIMEOUT_MS',
+      2000,
+      100,
+      30000,
+    ),
   },
   shipping: {
     prefix: process.env.RETAIL_CHECKOUT_SHIPPING_NAME_PREFIX || '',

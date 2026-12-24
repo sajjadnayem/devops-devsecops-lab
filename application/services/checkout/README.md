@@ -16,6 +16,7 @@ The following environment variables are available for configuring the service:
 | `RETAIL_CHECKOUT_PERSISTENCE_PROVIDER`  | The persistence provider to use, can be `in-memory` or `redis`.          | `in-memory` |
 | `RETAIL_CHECKOUT_PERSISTENCE_REDIS_URL` | The endpoint of the Redis server used to store state.                    | `""`        |
 | `RETAIL_CHECKOUT_ENDPOINTS_ORDERS`      | The endpoint of the orders API. If empty uses a mock implementation      | `""`        |
+| `RETAIL_CHECKOUT_ORDERS_TIMEOUT_MS`     | How long to wait for the orders API, from 100 to 30000 milliseconds      | `2000`      |
 | `RETAIL_CHECKOUT_SHIPPING_NAME_PREFIX`  | A string prefix that can be applied to the names of the shipping options | `""`        |
 
 ## Endpoints

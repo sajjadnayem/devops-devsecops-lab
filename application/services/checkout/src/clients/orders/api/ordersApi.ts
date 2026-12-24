@@ -200,6 +200,7 @@ export class OrdersApi {
       method: requestOptions.method,
       headers,
       body,
+      signal: requestOptions.signal,
     });
 
     const text = await response.text();
