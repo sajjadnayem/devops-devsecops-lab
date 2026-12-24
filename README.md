@@ -14,6 +14,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [Running the store](docs/modules/02-application-architecture/running-the-store.md) | How the five services run and connect |
 | [Connecting real databases](docs/modules/02-application-architecture/connecting-databases.md) | How catalog, orders and cart store data, and what survives a failure |
 | [Identity service](docs/modules/02-application-architecture/identity-service.md) | Sign-in, tokens and roles |
+| [Calls between services](docs/modules/02-application-architecture/service-calls.md) | Timeouts, retries, circuit breaker, idempotency |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |

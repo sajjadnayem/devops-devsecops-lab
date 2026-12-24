@@ -77,7 +77,7 @@ In the Codespace, with orders slowed by 8 seconds:
 | Submit again, without a key | A second order |
 | Submit again, with a key | Still one order |
 
-By Claude, with automatic tests against a fake orders service: retries reuse the key, a refused request is not retried, and the circuit opens after repeated failures and recovers.
+Four automatic tests in orders also passed, one with eight repeats at the same moment. By Claude, with automatic tests against a fake orders service: retries reuse the key, a refused request is not retried, and the circuit opens after repeated failures and recovers.
 
 ## 8. Problems and fixes
 
