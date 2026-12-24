@@ -42,6 +42,10 @@ ready() { # ready "name" container command...   waits for a database or broker
   resources
   stop_with "$name did not become ready"
 }
+# Only looks at the port. RabbitMQ's own tools run as root here, and one that runs before
+# the server is up creates /var/lib/rabbitmq/.erlang.cookie as root: the server then cannot
+# read it and stops.
+amqp_ready() { ready RabbitMQ check-rabbitmq bash -c '</dev/tcp/127.0.0.1/5672'; }
 wait_for() { # wait_for "name" log command...
   local name=$1 log=$2; shift 2
   for _ in $(seq 90); do "$@" >/dev/null 2>&1 && return; sleep 1; done
@@ -90,7 +94,7 @@ docker run -d --name check-rabbitmq --hostname check-rabbitmq --memory 512m -p $
   rabbitmq:4.4.2-management >/dev/null || stop_with "RabbitMQ"
 # One at a time: starting everything together is too much for two cores
 ready PostgreSQL check-postgres pg_isready -h 127.0.0.1 -U postgres
-ready RabbitMQ check-rabbitmq rabbitmq-diagnostics -q check_port_connectivity
+amqp_ready
 # One Kafka node that is both broker and controller. It uses the same port
 # inside and outside, because it tells its clients which address to use.
 docker run -d --name check-kafka --memory 640m -p $KAFKA:29092 -e KAFKA_HEAP_OPTS="-Xms256m -Xmx256m" \
@@ -239,7 +243,7 @@ with pika.BlockingConnection(pika.URLParameters(os.environ["RETAIL_NOTIFICATION_
 P
 check "A broken message goes to the dead queue" 1 "$(eventually 1 dead)"
 docker restart check-rabbitmq >/dev/null
-ready RabbitMQ check-rabbitmq rabbitmq-diagnostics -q check_port_connectivity
+amqp_ready
 check "The dead queue survives a broker restart" 1 "$(eventually 1 dead)"
 kill "$WORKER"; wait "$WORKER" 2>/dev/null
 start failing-worker application/workers/notification env RETAIL_NOTIFICATION_SIMULATE_FAILURE=true "$PY" -m app
