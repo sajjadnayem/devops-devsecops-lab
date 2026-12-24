@@ -34,10 +34,12 @@ public class OrderEntity {
 
   private LocalDateTime createdDate;
 
+  private String idempotencyKey;
+
   @Column(value = "order_id")
   private ShippingAddressEntity shippingAddress;
 
-  @MappedCollection(idColumn = "order_id", keyColumn = "product_id")
+  @MappedCollection(idColumn = "order_id", keyColumn = "item_position")
   private List<OrderItemEntity> items = new ArrayList<>();
 
   public OrderEntity() {}
@@ -64,6 +66,14 @@ public class OrderEntity {
 
   public void setCreatedDate(LocalDateTime createdDate) {
     this.createdDate = createdDate;
+  }
+
+  public String getIdempotencyKey() {
+    return idempotencyKey;
+  }
+
+  public void setIdempotencyKey(String idempotencyKey) {
+    this.idempotencyKey = idempotencyKey;
   }
 
   public List<OrderItemEntity> getItems() {

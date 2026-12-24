@@ -181,6 +181,7 @@ export interface RequestOptions {
   qs: { [name: string]: any };
   body?: any;
   auth?: { username: string; password: string };
+  signal?: AbortSignal;
 }
 
 export interface Authentication {

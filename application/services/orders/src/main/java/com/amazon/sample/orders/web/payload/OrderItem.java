@@ -18,16 +18,24 @@
 
 package com.amazon.sample.orders.web.payload;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
 public class OrderItem {
 
+  @NotBlank
+  @Size(max = 255)
   private String productId;
 
+  @Min(1)
   private int quantity;
 
+  @Min(0)
   private int totalCost;
 
+  @Min(0)
   private int unitCost;
 }

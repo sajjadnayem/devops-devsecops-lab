@@ -17,39 +17,47 @@
  */
 
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsOptional, IsString } from 'class-validator';
+import { IsEmail, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class ShippingAddress {
   @IsString()
+  @MaxLength(255)
   @ApiProperty()
   firstName: string;
 
   @IsString()
+  @MaxLength(255)
   @ApiProperty()
   lastName: string;
 
   @IsString()
+  @MaxLength(255)
   @ApiProperty()
   address1: string;
 
   @IsString()
+  @MaxLength(255)
   @IsOptional()
   @ApiProperty()
   address2: string;
 
   @IsString()
+  @MaxLength(255)
   @ApiProperty()
   city: string;
 
   @IsString()
+  @MaxLength(255)
   @ApiProperty()
   state: string;
 
   @IsString()
+  @MaxLength(255)
   @ApiProperty()
   zip: string;
 
   @IsEmail()
+  @MaxLength(255)
   @IsOptional()
   @ApiProperty()
   email: string;

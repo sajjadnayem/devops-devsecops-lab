@@ -17,33 +17,59 @@
  */
 
 import { Checkout } from '../models/Checkout';
-import { ExistingOrder, OrdersApi } from '../../clients/orders/api';
+import { ExistingOrder, Order, OrdersApi } from '../../clients/orders/api';
+import { CallSettings, ResilientClient } from '../../common/ResilientClient';
+import { requestIdHeader } from '../../common/request-context';
 import { IOrdersService } from './IOrdersService';
 
 export class HttpOrdersService implements IOrdersService {
+  private readonly client: ResilientClient;
   private ordersApi: OrdersApi;
 
-  constructor(endpoint: string) {
+  constructor(endpoint: string, settings: CallSettings) {
+    this.client = new ResilientClient('orders', settings);
     this.ordersApi = new OrdersApi(endpoint);
+    // Each request gets its own timer, covering the connection and the reply.
+    this.ordersApi.addInterceptor((options) => {
+      options.signal = AbortSignal.timeout(settings.timeoutMs);
+      Object.assign(options.headers, requestIdHeader());
+    });
   }
 
   async create(checkout: Checkout): Promise<ExistingOrder> {
-    return this.ordersApi
-      .createOrder({
-        shippingAddress: {
-          firstName: checkout.shippingAddress.firstName,
-          lastName: checkout.shippingAddress.lastName,
-          email: checkout.shippingAddress.email,
-          address1: checkout.shippingAddress.address1,
-          address2: checkout.shippingAddress.address2,
-          city: checkout.shippingAddress.city,
-          zipCode: checkout.shippingAddress.zip,
-          state: checkout.shippingAddress.state,
-        },
-        items: checkout.items,
-      })
-      .then((value) => {
-        return value.body;
-      });
+    // Built first, so a bad checkout never counts as a failure of orders
+    const request = this.toOrder(checkout);
+    const key = checkout.idempotencyKey;
+    const headers: Record<string, string> = key
+      ? { 'Idempotency-Key': key }
+      : {};
+
+    // Without a key, a repeat could create a second order, so try only once.
+    const reply = await this.client.call(
+      () => this.ordersApi.createOrder(request, { headers }),
+      !!key,
+    );
+    return reply.body;
+  }
+
+  private toOrder(checkout: Checkout): Order {
+    return {
+      shippingAddress: {
+        firstName: checkout.shippingAddress.firstName,
+        lastName: checkout.shippingAddress.lastName,
+        email: checkout.shippingAddress.email,
+        address1: checkout.shippingAddress.address1,
+        address2: checkout.shippingAddress.address2,
+        city: checkout.shippingAddress.city,
+        zipCode: checkout.shippingAddress.zip,
+        state: checkout.shippingAddress.state,
+      },
+      items: checkout.items.map((item) => ({
+        id: item.id,
+        quantity: item.quantity,
+        unitCost: item.price,
+        totalCost: item.totalCost,
+      })),
+    };
   }
 }

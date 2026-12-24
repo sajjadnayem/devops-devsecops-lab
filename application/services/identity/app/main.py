@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from app import tokens
 from app.config import token_settings
 from app.db import User, engine, session
+from app.logs import RequestIdMiddleware
 from app.passwords import hash_password, verify_password
 
 log = logging.getLogger("identity")
@@ -36,6 +37,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="identity", lifespan=lifespan)
+app.add_middleware(RequestIdMiddleware)
 bearer = HTTPBearer()
 
 Database = Annotated[Session, Depends(session)]

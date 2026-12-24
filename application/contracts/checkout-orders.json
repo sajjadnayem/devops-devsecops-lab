@@ -1,0 +1,23 @@
+{
+  "description": "What checkout sends to POST /orders, and what it needs back",
+  "request": {
+    "headers": { "Idempotency-Key": "contract-key-1" },
+    "body": {
+      "shippingAddress": {
+        "firstName": "Alice",
+        "lastName": "Lee",
+        "email": "alice@example.com",
+        "address1": "1 Main St",
+        "address2": "Flat 2",
+        "city": "Dhaka",
+        "zipCode": "1000",
+        "state": "DH"
+      },
+      "items": [
+        { "productId": "p1", "quantity": 2, "unitCost": 100, "totalCost": 200 },
+        { "productId": "p2", "quantity": 1, "unitCost": 50, "totalCost": 50 }
+      ]
+    }
+  },
+  "response": { "requiredFields": ["id"] }
+}

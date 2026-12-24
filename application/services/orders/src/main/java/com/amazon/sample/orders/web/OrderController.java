@@ -18,27 +18,34 @@
 
 package com.amazon.sample.orders.web;
 
+import com.amazon.sample.orders.entities.OrderEntity;
 import com.amazon.sample.orders.services.OrderService;
 import com.amazon.sample.orders.web.payload.ExistingOrder;
 import com.amazon.sample.orders.web.payload.Order;
 import com.amazon.sample.orders.web.payload.OrderMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/orders")
 @Tag(name = "orders")
 @Slf4j
 public class OrderController {
+
+  private static final int MAX_KEY_LENGTH = 255;
 
   @Autowired
   private OrderService service;
@@ -48,12 +55,27 @@ public class OrderController {
 
   @PostMapping(produces = { "application/json" })
   @Operation(summary = "Create an order", operationId = "createOrder")
-  public ExistingOrder order(@RequestBody Order orderRequest) {
-    log.debug("Creating order {}", orderRequest);
-
-    return this.orderMapper.toExistingOrder(
-        this.service.create(this.orderMapper.toOrderEntity(orderRequest))
+  public ExistingOrder order(
+    @Valid @RequestBody Order orderRequest,
+    @RequestHeader(
+      name = "Idempotency-Key",
+      required = false
+    ) String idempotencyKey
+  ) {
+    if (
+      idempotencyKey != null &&
+      (idempotencyKey.isBlank() || idempotencyKey.length() > MAX_KEY_LENGTH)
+    ) {
+      throw new ResponseStatusException(
+        HttpStatus.BAD_REQUEST,
+        "Idempotency-Key must have 1 to 255 characters"
       );
+    }
+
+    OrderEntity order = this.orderMapper.toOrderEntity(orderRequest);
+    order.setIdempotencyKey(idempotencyKey);
+
+    return this.orderMapper.toExistingOrder(this.service.create(order));
   }
 
   @GetMapping(produces = { "application/json" })
@@ -61,7 +83,6 @@ public class OrderController {
   public List<ExistingOrder> order() {
     return this.service.list()
       .stream()
-      .peek(o -> System.out.println("Order: " + o))
       .map(this.orderMapper::toExistingOrder)
       .collect(Collectors.toList());
   }

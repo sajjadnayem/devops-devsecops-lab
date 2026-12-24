@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
-**Current module:** 02, Application Architecture
-**Next milestone:** 2.4, service-to-service calls from checkout to orders
+**Current module:** 03, Linux Internals, Docker and Containerization
+**Next milestone:** 3.1
 **AWS spending limit:** $80 for the whole project, $0 spent so far
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -24,7 +24,7 @@
 | # | Module | Sessions | AWS cap | Status |
 |---|---|---|---|---|
 | 01 | Project Foundation | 4 | $0 | Completed |
-| 02 | Application Architecture | 10 | $0 | In Progress |
+| 02 | Application Architecture | 10 | $0 | Completed |
 | 03 | Linux Internals, Docker and Containerization | 9 | $0 | Not Started |
 | 04 | AWS Fundamentals | 8 | $4 | Not Started |
 | 05 | Terraform | 8 | $4 | Not Started |
@@ -64,17 +64,17 @@ Status: Completed on 2026-12-23, by the learner's decision. Carried over from th
 - [x] 2.1 Import the Retail Store source at a pinned commit, with its licence, and run it with in-memory storage (**L**)
 - [x] 2.2 Read each service: APIs, configuration, health endpoints. Connect MariaDB, DynamoDB Local and PostgreSQL, and follow a migration (**L**)
 - [x] 2.3 Identity service: authentication, JWT, roles (**L**)
-- [ ] 2.4 Service-to-service calls from checkout to orders: timeouts, retries, circuit breaker, idempotency (**L**)
-- [ ] 2.5 Wallet service: simulated payments with a double-entry ledger, called from checkout (**L**)
-- [ ] 2.6 Redis: checkout sessions, expiry, caching, cache invalidation (**L**)
-- [ ] 2.7 RabbitMQ: notification worker, durable queues, acknowledgements, retries, dead-letter queue (**L**)
-- [ ] 2.8 Kafka: outbox pattern, partitions, consumer groups, replay. Compare with RabbitMQ (**L**)
-- [ ] 2.9 React account app and Nginx gateway (**L**)
-- [ ] 2.10 Structured logs, correlation IDs, API schema validation, feature flags (**L**)
-- [ ] 2.11 Run the existing tests, and add unit, integration and contract tests for our services (**L**)
-- [ ] 2.12 Module review: trace one order through every component
+- [x] 2.4 Service-to-service calls from checkout to orders: timeouts, retries, circuit breaker, idempotency (**L**)
+- [x] 2.5 Wallet service: simulated payments with a double-entry ledger, called from checkout (**L**)
+- [x] 2.6 Redis: checkout sessions, expiry, caching, cache invalidation (**L**)
+- [x] 2.7 RabbitMQ: notification worker, durable queues, acknowledgements, retries, dead-letter queue (**L**)
+- [x] 2.8 Kafka: outbox pattern, partitions, consumer groups, replay. Compare with RabbitMQ (**L**)
+- [x] 2.9 React account app and Nginx gateway (**L**)
+- [x] 2.10 Structured logs, correlation IDs, API schema validation, feature flags (**L**)
+- [x] 2.11 Run the existing tests, and add unit, integration and contract tests for our services (**L**)
+- [x] 2.12 Module review: trace one order through every component
 
-Status: In Progress
+Status: Completed on 2026-12-24. From 2.4 on, Claude wrote and tested the code and the knowledge checks were skipped, by the learner's decision. See the [module review](docs/modules/02-application-architecture/module-review.md) for open points.
 
 ## Module 03: Linux Internals, Docker and Containerization
 

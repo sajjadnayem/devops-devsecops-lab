@@ -21,10 +21,7 @@ package com.amazon.sample.orders.config.messaging;
 import com.amazon.sample.orders.messaging.MessagingProvider;
 import com.amazon.sample.orders.messaging.rabbitmq.RabbitMQMessagingProvider;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.amqp.core.Binding;
-import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.FanoutExchange;
-import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListenerConfigurer;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -58,8 +55,6 @@ public class RabbitMQMessagingConfig
 
   public static final String EXCHANGE_NAME = "orders-exchange";
 
-  public static final String ORDERS_ORDERS_QUEUE = "orders-orders-queue";
-
   @Bean
   public MessagingProvider messagingProvider(RabbitTemplate template) {
     log.info("Using RabbitMQ messaging");
@@ -71,19 +66,10 @@ public class RabbitMQMessagingConfig
     return new RabbitMQMessagingProvider(template);
   }
 
-  @Bean
-  Queue queue() {
-    return new Queue(ORDERS_ORDERS_QUEUE, false);
-  }
-
+  // Each reader brings its own queue, so orders only announces
   @Bean
   FanoutExchange exchange() {
     return new FanoutExchange(EXCHANGE_NAME);
-  }
-
-  @Bean
-  Binding binding(Queue queue, FanoutExchange exchange) {
-    return BindingBuilder.bind(queue).to(exchange);
   }
 
   @Bean

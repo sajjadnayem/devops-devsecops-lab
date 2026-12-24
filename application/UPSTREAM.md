@@ -32,4 +32,18 @@ The imported README files still mention some of these, such as `docker compose u
 
 ## Our changes
 
-None yet. List every change to an imported service here.
+List every change to an imported service here.
+
+| Service | Change | Milestone |
+|---|---|---|
+| `checkout` | Time limit on calls to orders: `504` when it passes, `502` when the call fails. Before, checkout set no limit and errors became `500` | 2.4 |
+| `checkout`, `orders` | Each checkout has an idempotency key, sent as the `Idempotency-Key` header. Orders saves one order per key, using a new column and unique index (`V2__Idempotency_key.sql`) | 2.4 |
+| `checkout` | Retries with growing, random waits, and a circuit breaker for calls to orders | 2.4 |
+| `checkout` | Charges the wallet before creating an order, and refunds if orders refuses. Takes prices from catalog. Both are off without an endpoint | 2.5, 2.6 |
+| `checkout` | Redis: checkouts expire, prices are cached, and commands fail fast. Missing address or email is `400` before any payment | 2.6 |
+| `orders` | Removed the non-durable queue that nothing read. RabbitMQ 4.3 and later refuse to create it | 2.7 |
+| `orders` | Outbox table and a relay that sends order events to Kafka. Off without a broker address | 2.8 |
+| `checkout`, `orders` | Request ID in logs and in calls to other services. Stricter input checks. `checkout` also has JSON logs and feature flags | 2.10 |
+| `orders` | No longer prints orders, with customers' addresses, to the log | 2.10 |
+| `checkout`, `orders` | Fixed: the unit price was not sent, and the product ID was overwritten by the item's position (`V4__Item_position.sql`) | 2.11 |
+| `checkout` | `yarn test` runs the tests. Before, it did nothing | 2.11 |

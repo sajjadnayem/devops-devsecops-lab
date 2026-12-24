@@ -2,7 +2,7 @@
 
 A hands-on learning project: an online store built on the [AWS Retail Store sample](https://github.com/aws-containers/retail-store-sample-app), extended with our own services and taken from a development workspace to a secured, observable and automated deployment on AWS.
 
-**Status:** Module 01 is complete. Module 02 is in progress: the store runs in the Codespace, and catalog, orders and cart have been connected to real databases. Our own identity service handles sign-in and tokens.
+**Status:** Modules 01 and 02 are complete. The store runs in the Codespace with our own identity, wallet, notification and fraud services, an account app and a gateway. Next is Module 03: Linux and containers.
 
 | Read this | For |
 |---|---|
@@ -14,6 +14,15 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [Running the store](docs/modules/02-application-architecture/running-the-store.md) | How the five services run and connect |
 | [Connecting real databases](docs/modules/02-application-architecture/connecting-databases.md) | How catalog, orders and cart store data, and what survives a failure |
 | [Identity service](docs/modules/02-application-architecture/identity-service.md) | Sign-in, tokens and roles |
+| [Calls between services](docs/modules/02-application-architecture/service-calls.md) | Timeouts, retries, circuit breaker, idempotency |
+| [Wallet service](docs/modules/02-application-architecture/wallet-service.md) | Payments and the double-entry ledger |
+| [Redis](docs/modules/02-application-architecture/redis.md) | Expiring data and caching |
+| [RabbitMQ](docs/modules/02-application-architecture/rabbitmq.md) | Background jobs, retries and dead letters |
+| [Kafka and the outbox](docs/modules/02-application-architecture/kafka.md) | Events, consumer groups and replay |
+| [Account app and gateway](docs/modules/02-application-architecture/account-app-and-gateway.md) | The public entrance and what it blocks |
+| [Logs and request IDs](docs/modules/02-application-architecture/logs-and-request-ids.md) | Following one order through every service |
+| [Tests](docs/modules/02-application-architecture/testing.md) | Unit, integration and contract tests, and known problems |
+| [Module 02 review](docs/modules/02-application-architecture/module-review.md) | One order through every component |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |

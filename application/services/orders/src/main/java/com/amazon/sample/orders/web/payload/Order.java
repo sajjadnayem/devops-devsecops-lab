@@ -18,13 +18,22 @@
 
 package com.amazon.sample.orders.web.payload;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.Data;
 
 @Data
 public class Order {
 
+  @Valid
+  @NotNull
   private ShippingAddress shippingAddress;
 
+  @Valid
+  @NotEmpty
+  @Size(max = 100)
   private List<OrderItem> items;
 }

@@ -20,6 +20,8 @@ package com.amazon.sample.orders.messaging.rabbitmq;
 
 import com.amazon.sample.orders.config.messaging.RabbitMQMessagingConfig;
 import com.amazon.sample.orders.messaging.MessagingProvider;
+import com.amazon.sample.orders.web.RequestIdFilter;
+import org.slf4j.MDC;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 public class RabbitMQMessagingProvider implements MessagingProvider {
@@ -35,7 +37,14 @@ public class RabbitMQMessagingProvider implements MessagingProvider {
     this.rabbitTemplate.convertAndSend(
         RabbitMQMessagingConfig.EXCHANGE_NAME,
         "",
-        event
+        event,
+        message -> {
+          // Lets the reader log the same ID as the customer's request
+          message
+            .getMessageProperties()
+            .setHeader("x-request-id", MDC.get(RequestIdFilter.LOG_FIELD));
+          return message;
+        }
       );
   }
 }

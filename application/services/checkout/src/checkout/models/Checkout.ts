@@ -51,6 +51,11 @@ export class Checkout {
   @Type(() => ShippingRates)
   shippingRates: ShippingRates;
 
+  // Stays the same when this checkout is submitted again
+  @IsString()
+  @IsOptional()
+  idempotencyKey?: string;
+
   @ApiProperty()
   @IsString()
   paymentId: string;

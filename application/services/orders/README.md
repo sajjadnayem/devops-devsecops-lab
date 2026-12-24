@@ -18,6 +18,8 @@ The following environment variables are available for configuring the service:
 | `RETAIL_ORDERS_PERSISTENCE_NAME`             | The postgres database name                                                              | `""`          |
 | `RETAIL_ORDERS_PERSISTENCE_USERNAME`         | Username to authenticate with postgres database.                                        | `""`          |
 | `RETAIL_ORDERS_PERSISTENCE_PASSWORD`         | Password to authenticate with postgres database.                                        | `""`          |
+| `RETAIL_ORDERS_KAFKA_BROKERS`                | Kafka addresses, `host:port`, separated by commas. If empty, no events are sent         | `""`          |
+| `RETAIL_ORDERS_KAFKA_TOPIC`                  | The Kafka topic for order events. It must exist                                         | `orders`      |
 | `RETAIL_ORDERS_MESSAGING_PROVIDER`           | The messaging provider to use to publish events. Can be `in-memory`, `sqs`, `rabbitmq`. | `"in-memory"` |
 | `RETAIL_ORDERS_MESSAGING_SQS_TOPIC`          | The name of the SQS topic to publish events to (SQS messaging provider)                 | `""`          |
 | `RETAIL_ORDERS_MESSAGING_RABBITMQ_ADDRESSES` | Endpoints for RabbitMQ messaging provider, format `host:port`                           | `""`          |

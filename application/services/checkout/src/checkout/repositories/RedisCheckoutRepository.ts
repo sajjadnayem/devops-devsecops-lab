@@ -16,9 +16,14 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import {
+  Injectable,
+  OnModuleDestroy,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ICheckoutRepository } from './ICheckoutRepository';
 import { Redis } from 'ioredis';
+import { createRedis } from '../../common/redis';
 
 @Injectable()
 export class RedisCheckoutRepository
@@ -30,10 +35,11 @@ export class RedisCheckoutRepository
   constructor(
     private url: string,
     private readerUrl: string,
+    private ttlSeconds: number,
   ) {}
 
   private async buildClient(url: string) {
-    return new Redis(url);
+    return createRedis(url);
   }
 
   async client() {
@@ -71,19 +77,34 @@ export class RedisCheckoutRepository
   async get(key: string): Promise<string> {
     const client = await this.readClient();
 
-    return client.get(key);
+    return this.run(client.get(this.key(key)));
   }
 
   async set(key: string, value: string): Promise<string> {
     const client = await this.client();
 
-    return client.set(key, value);
+    // Redis deletes an abandoned checkout by itself
+    return this.run(client.set(this.key(key), value, 'EX', this.ttlSeconds));
   }
 
   async remove(key: string): Promise<void> {
     const client = await this.client();
-    await client.del(key);
+    await this.run(client.del(this.key(key)));
     return Promise.resolve(null);
+  }
+
+  private key(customerId: string): string {
+    return `checkout:${customerId}`;
+  }
+
+  private async run<T>(command: Promise<T>): Promise<T> {
+    try {
+      return await command;
+    } catch {
+      throw new ServiceUnavailableException(
+        'Checkout is unavailable. Please try again shortly.',
+      );
+    }
   }
 
   async health() {

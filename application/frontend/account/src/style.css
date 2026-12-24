@@ -1,0 +1,16 @@
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; }
+main { max-width: 36rem; margin: 0 auto; padding: 1rem; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+h1 { flex: 1; font-size: 1.5rem; }
+form { display: grid; gap: 1rem; margin: 1rem 0; }
+label { display: grid; gap: 0.25rem; }
+input, button { font: inherit; padding: 0.6rem; border-radius: 0.4rem; border: 1px solid #888; }
+button { cursor: pointer; background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+button.second, header button { background: transparent; color: inherit; border-color: #888; }
+button:disabled { opacity: 0.6; }
+[role='alert'] { border-left: 4px solid #dc2626; padding-left: 0.75rem; }
+.balance strong { font-size: 2rem; margin-left: 0.5rem; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 0.5rem 0; border-bottom: 1px solid #8884; }
+.amount { text-align: right; font-variant-numeric: tabular-nums; }
