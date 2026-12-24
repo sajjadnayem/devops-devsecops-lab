@@ -27,6 +27,9 @@ import {
   RedisCheckoutRepository,
 } from './repositories';
 import { MockShippingService } from './shipping';
+import { createRedis } from '../common/redis';
+import { PriceService } from './catalog/PriceService';
+import { WalletService } from './wallet/WalletService';
 
 const orderServiceProvider = {
   provide: 'OrdersService',
@@ -39,6 +42,45 @@ const orderServiceProvider = {
       );
     }
     return new MockOrdersService();
+  },
+  inject: [ConfigService],
+};
+
+const walletServiceProvider = {
+  provide: 'WalletService',
+  useFactory: (configService: ConfigService) => {
+    const endpoint = configService.get('endpoints.wallet');
+    if (!endpoint) {
+      new Logger('CheckoutModule').warn('No wallet: orders are not charged');
+      return null;
+    }
+    const settings = configService.get('wallet');
+    if (!settings.serviceKey) {
+      throw new Error('RETAIL_CHECKOUT_WALLET_SERVICE_KEY is required');
+    }
+    return new WalletService(endpoint, settings.serviceKey, settings);
+  },
+  inject: [ConfigService],
+};
+
+const priceServiceProvider = {
+  provide: 'PriceService',
+  useFactory: (configService: ConfigService) => {
+    const endpoint = configService.get('endpoints.catalog');
+    if (!endpoint) {
+      new Logger('CheckoutModule').warn('No catalog: prices are not checked');
+      return null;
+    }
+    const usesRedis = configService.get('persistence.provider') === 'redis';
+    const settings = configService.get('catalog');
+    return new PriceService(
+      endpoint,
+      settings,
+      settings.cacheSeconds,
+      usesRedis
+        ? createRedis(configService.get('persistence.redis.url'))
+        : undefined,
+    );
   },
   inject: [ConfigService],
 };
@@ -71,7 +113,11 @@ const repositoryProvider = {
         tls = ' with TLS';
       }
       logger.log('Using redis persistence' + tls);
-      repository = new RedisCheckoutRepository(redisUrl, redisReaderUrl);
+      repository = new RedisCheckoutRepository(
+        redisUrl,
+        redisReaderUrl,
+        configService.get('persistence.redis.ttlSeconds'),
+      );
     } else {
       logger.log('Using in-memory persistence');
       repository = new InMemoryCheckoutRepository();
@@ -88,6 +134,8 @@ const repositoryProvider = {
   providers: [
     orderServiceProvider,
     shippingServiceProvider,
+    walletServiceProvider,
+    priceServiceProvider,
     repositoryProvider,
     CheckoutService,
   ],

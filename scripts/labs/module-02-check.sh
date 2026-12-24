@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+# Starts the services of milestones 2.3 to 2.7 with their databases, tests them
+# together, and removes everything it started. Uses its own ports and containers.
+# Usage: bash scripts/labs/module-02-check.sh
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+WORK=$(mktemp -d)
+PIDS=()
+FAILED=0
+
+cleanup() {
+  echo "Cleaning up..."
+  [ ${#PIDS[@]} -gt 0 ] && kill "${PIDS[@]}" 2>/dev/null
+  wait 2>/dev/null
+  docker rm -fv check-postgres check-redis check-rabbitmq >/dev/null 2>&1
+  if [ "$FAILED" = 0 ]; then rm -rf "$WORK"; else echo "Logs are in $WORK"; fi
+}
+trap cleanup EXIT
+trap 'FAILED=1; exit 130' INT TERM
+
+stop_with() { echo "STOPPED: $1"; FAILED=1; [ -n "${2:-}" ] && tail -20 "$2"; exit 1; }
+check() { # check "name" expected actual
+  if [ "$2" = "$3" ]; then echo "PASS  $1"; else echo "FAIL  $1 (expected $2, got $3)"; FAILED=1; fi
+}
+wait_for() { # wait_for "name" log command...
+  local name=$1 log=$2; shift 2
+  for _ in $(seq 90); do "$@" >/dev/null 2>&1 && return; sleep 1; done
+  stop_with "$name did not become ready" "$log"
+}
+start() { # start name folder command...
+  local name=$1 folder=$2; shift 2
+  (cd "$folder" && exec "$@") >"$WORK/$name.log" 2>&1 &
+  PIDS+=($!)
+  LAST=$!
+}
+get() { curl -sf --max-time 5 "$@"; }
+
+SECRET=$(openssl rand -hex 32)
+PASSWORD=$(openssl rand -hex 16)
+PG=127.0.0.1:25432 REDIS=127.0.0.1:26379 AMQP=127.0.0.1:25672
+CATALOG=http://127.0.0.1:28081 ORDERS=http://127.0.0.1:28083 CHECKOUT=http://127.0.0.1:28085
+WALLET=http://127.0.0.1:28086 IDENTITY=http://127.0.0.1:28087
+
+echo "Building (the first time takes a few minutes)..."
+(cd application/services/catalog && go build -o "$WORK/catalog" .) >"$WORK/build-catalog.log" 2>&1 & B1=$!
+(cd application/services/orders && ./mvnw -q -DskipTests package) >"$WORK/build-orders.log" 2>&1 & B2=$!
+(cd application/services/checkout && yarn install --immutable && yarn build) >"$WORK/build-checkout.log" 2>&1 & B3=$!
+(python3 -m venv "$WORK/venv" && "$WORK/venv/bin/pip" install -q \
+  -r application/services/identity/requirements.txt -r application/services/wallet/requirements.txt \
+  -r application/workers/notification/requirements.txt) >"$WORK/build-python.log" 2>&1 & B4=$!
+(docker pull -q postgres:17.12 && docker pull -q redis:8.12.2 &&
+  docker pull -q rabbitmq:4.4.2-management) >"$WORK/build-images.log" 2>&1 & B5=$!
+wait $B1 || stop_with "catalog build" "$WORK/build-catalog.log"
+wait $B2 || stop_with "orders build" "$WORK/build-orders.log"
+wait $B3 || stop_with "checkout build" "$WORK/build-checkout.log"
+wait $B4 || stop_with "python packages" "$WORK/build-python.log"
+wait $B5 || stop_with "container images" "$WORK/build-images.log"
+PY=$WORK/venv/bin/python
+
+echo "Starting databases and services..."
+docker run -d --name check-postgres --memory 256m -p $PG:5432 \
+  -e POSTGRES_PASSWORD="$PASSWORD" postgres:17.12 >/dev/null || stop_with "PostgreSQL"
+docker run -d --name check-redis --memory 64m -p $REDIS:6379 redis:8.12.2 >/dev/null || stop_with "Redis"
+docker run -d --name check-rabbitmq --hostname check-rabbitmq --memory 512m -p $AMQP:5672 \
+  -e RABBITMQ_DEFAULT_USER=store -e RABBITMQ_DEFAULT_PASS="$PASSWORD" \
+  rabbitmq:4.4.2-management >/dev/null || stop_with "RabbitMQ"
+wait_for PostgreSQL "" docker exec check-postgres pg_isready -h 127.0.0.1 -U postgres
+wait_for RabbitMQ "" docker exec check-rabbitmq rabbitmq-diagnostics -q check_port_connectivity
+# Each service gets its own login and database
+for name in identity wallet; do
+  docker exec check-postgres psql -qU postgres \
+    -c "CREATE ROLE ${name}_user LOGIN PASSWORD '$PASSWORD'" \
+    -c "CREATE DATABASE $name OWNER ${name}_user" || stop_with "database $name"
+done
+
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$WORK/signing.pem" 2>/dev/null
+export RETAIL_IDENTITY_DB_ENDPOINT=$PG RETAIL_IDENTITY_DB_PASSWORD=$PASSWORD
+export RETAIL_IDENTITY_TOKEN_PRIVATE_KEY_FILE=$WORK/signing.pem
+export RETAIL_WALLET_DB_ENDPOINT=$PG RETAIL_WALLET_DB_PASSWORD=$PASSWORD
+export RETAIL_WALLET_SERVICE_KEY=$SECRET RETAIL_WALLET_IDENTITY_URL=$IDENTITY RETAIL_WALLET_OPENING_CREDIT=10000
+for name in identity wallet; do
+  (cd application/services/$name && "$PY" -m alembic upgrade head) >"$WORK/migrate-$name.log" 2>&1 ||
+    stop_with "$name migration" "$WORK/migrate-$name.log"
+done
+
+export RETAIL_NOTIFICATION_RABBITMQ_URL="amqp://store:$PASSWORD@$AMQP/%2F" RETAIL_NOTIFICATION_RETRY_DELAY_MS=1000
+start identity application/services/identity env PORT=28087 "$PY" -m app
+start wallet application/services/wallet env PORT=28086 "$PY" -m app
+start catalog application/services/catalog env PORT=28081 "$WORK/catalog"
+start worker application/workers/notification "$PY" -m app
+WORKER=$LAST
+start orders application/services/orders env PORT=28083 RETAIL_ORDERS_MESSAGING_PROVIDER=rabbitmq \
+  RETAIL_ORDERS_MESSAGING_RABBITMQ_ADDRESSES=$AMQP RETAIL_ORDERS_MESSAGING_RABBITMQ_USERNAME=store \
+  RETAIL_ORDERS_MESSAGING_RABBITMQ_PASSWORD="$PASSWORD" java -Xmx256m -jar target/orders-0.0.1-SNAPSHOT.jar
+start checkout application/services/checkout env PORT=28085 RETAIL_CHECKOUT_ENDPOINTS_ORDERS=$ORDERS \
+  RETAIL_CHECKOUT_ENDPOINTS_WALLET=$WALLET RETAIL_CHECKOUT_WALLET_SERVICE_KEY="$SECRET" \
+  RETAIL_CHECKOUT_ENDPOINTS_CATALOG=$CATALOG RETAIL_CHECKOUT_PERSISTENCE_PROVIDER=redis \
+  RETAIL_CHECKOUT_PERSISTENCE_REDIS_URL=redis://$REDIS node dist/main
+wait_for identity "$WORK/identity.log" get $IDENTITY/health/ready
+wait_for wallet "$WORK/wallet.log" get $WALLET/health/ready
+wait_for catalog "$WORK/catalog.log" get $CATALOG/health
+wait_for worker "$WORK/worker.log" grep -q "waiting for orders" "$WORK/worker.log"
+wait_for orders "$WORK/orders.log" get $ORDERS/actuator/health
+wait_for checkout "$WORK/checkout.log" get $CHECKOUT/health
+
+LOGIN='{"email":"alice@example.com","password":"practice-password-1"}'
+json() { curl -s --max-time 20 -H 'Content-Type: application/json' "$@"; }
+json $IDENTITY/auth/register -d "$LOGIN" >/dev/null
+TOKEN=$(json $IDENTITY/auth/login -d "$LOGIN" | jq -r .access_token)
+ALICE=$(get -H "Authorization: Bearer $TOKEN" $IDENTITY/auth/me | jq -r .sub)
+read -r PRODUCT PRICE < <(get $CATALOG/catalog/products | jq -r '.[0] | "\(.id) \(.price)"')
+TOTAL=$((PRICE + 15)) # plus 10 shipping and 5 tax
+
+balance() { get -H "Authorization: Bearer $TOKEN" $WALLET/wallet | jq .balance; }
+orders() { curl -s $ORDERS/orders | jq length; }
+prepare() { # prepare quantity. The price sent is a lie on purpose.
+  json $CHECKOUT/checkout/"$ALICE"/update -d "{\"items\":[{\"id\":\"$PRODUCT\",\"name\":\"x\",\"quantity\":$1,\"price\":1}],
+    \"shippingAddress\":{\"firstName\":\"Alice\",\"lastName\":\"Lee\",\"address1\":\"1 Main St\",\"city\":\"Dhaka\",
+    \"state\":\"DH\",\"zip\":\"1000\",\"email\":\"alice@example.com\"},\"deliveryOptionToken\":\"priority-mail\"}"
+}
+submit() { json -o /dev/null -w '%{http_code}' -X POST $CHECKOUT/checkout/"$ALICE"/submit; }
+redis() { docker exec check-redis redis-cli "$@"; }
+dead() { docker exec check-rabbitmq rabbitmqctl -q list_queues name messages | awk '$1=="notifications.dead"{print $2}'; }
+eventually() { # eventually expected command...   prints the last value seen
+  local want=$1 got; shift
+  for _ in $(seq 20); do got=$("$@"); [ "$got" = "$want" ] && break; sleep 1; done
+  echo "$got"
+}
+sent() { grep -c "confirmation sent" "$WORK/worker.log"; }
+
+echo
+echo "Wallet and prices"
+check "A new wallet has the opening credit" 10000 "$(balance)"
+check "The catalog price is used, not the one sent" $TOTAL "$(prepare 1 | jq .total)"
+check "Submit works" 201 "$(submit)"
+check "The wallet paid the total" $((10000 - TOTAL)) "$(balance)"
+prepare 10000 >/dev/null
+check "Too expensive is refused" 402 "$(submit)"
+check "No order was created for it" 1 "$(orders)"
+
+echo "Slow orders service"
+prepare 1 >/dev/null
+curl -s -X POST $ORDERS/chaos/latency/4000 >/dev/null
+check "Submit gives up" 504 "$(submit)"
+curl -s -X DELETE $ORDERS/chaos/latency >/dev/null
+check "Submit again works" 201 "$(submit)"
+sleep 4
+check "One order, not several" 2 "$(orders)"
+check "Paid once, not several times" $((10000 - 2 * TOTAL)) "$(balance)"
+
+echo "Redis"
+check "The price is cached" "$PRICE" "$(redis GET "price:$PRODUCT")"
+prepare 1 >/dev/null
+TTL=$(redis TTL "checkout:$ALICE")
+check "An unfinished checkout expires" yes "$([ "$TTL" -gt 0 ] && echo yes || echo "TTL $TTL")"
+
+echo "RabbitMQ"
+check "Each order sent one confirmation" 2 "$(eventually 2 sent)"
+"$PY" - <<'P'
+import os, pika
+with pika.BlockingConnection(pika.URLParameters(os.environ["RETAIL_NOTIFICATION_RABBITMQ_URL"])) as c:
+    c.channel().basic_publish("orders-exchange", "", b"broken", pika.BasicProperties(delivery_mode=2))
+P
+check "A broken message goes to the dead queue" 1 "$(eventually 1 dead)"
+docker restart check-rabbitmq >/dev/null
+wait_for RabbitMQ "" docker exec check-rabbitmq rabbitmq-diagnostics -q check_port_connectivity
+check "The dead queue survives a broker restart" 1 "$(eventually 1 dead)"
+kill "$WORKER"; wait "$WORKER" 2>/dev/null
+start failing-worker application/workers/notification env RETAIL_NOTIFICATION_SIMULATE_FAILURE=true "$PY" -m app
+wait_for "failing worker" "$WORK/failing-worker.log" grep -q "waiting for orders" "$WORK/failing-worker.log"
+check "Submit works after the broker restart" 201 "$(submit)"
+check "A job that keeps failing goes to the dead queue" 2 "$(eventually 2 dead)"
+check "It was tried 3 times first" 3 "$(grep -c "attempt . failed" "$WORK/failing-worker.log")"
+
+echo
+if [ "$FAILED" = 0 ]; then echo "ALL CHECKS PASSED"; else echo "SOME CHECKS FAILED"; fi
+exit "$FAILED"

@@ -1,7 +1,8 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from 'http';
 import { AddressInfo } from 'net';
 import { Checkout } from '../models/Checkout';
-import { HttpOrdersService, OrdersCallSettings } from './HttpOrdersService';
+import { CallSettings } from '../../common/ResilientClient';
+import { HttpOrdersService } from './HttpOrdersService';
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => void;
 
@@ -37,7 +38,7 @@ describe('HttpOrdersService', () => {
     await new Promise((done) => server.close(done));
   });
 
-  const service = (settings: Partial<OrdersCallSettings> = {}) =>
+  const service = (settings: Partial<CallSettings> = {}) =>
     new HttpOrdersService(
       `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
       {

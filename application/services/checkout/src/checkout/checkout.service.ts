@@ -17,9 +17,16 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { Checkout } from './models/Checkout';
 import { CheckoutRequest } from './models/CheckoutRequest';
+import { ExistingOrder } from '../clients/orders/api';
 import { IOrdersService } from './orders/IOrdersService';
 import { serialize, deserialize } from 'class-transformer';
 import { CheckoutSubmitted } from './models/CheckoutSubmitted';
@@ -27,14 +34,21 @@ import { IShippingService } from './shipping';
 import { ICheckoutRepository } from './repositories';
 import { Item } from './models/Item';
 import { ShippingRates } from './models/ShippingRates';
+import { RefusedException } from '../common/ResilientClient';
+import { PriceService } from './catalog/PriceService';
+import { WalletService } from './wallet/WalletService';
 
 @Injectable()
 export class CheckoutService {
+  private readonly logger = new Logger(CheckoutService.name);
+
   constructor(
     @Inject('CheckoutRepository')
     private checkoutRepository: ICheckoutRepository,
     @Inject('OrdersService') private ordersService: IOrdersService,
     @Inject('ShippingService') private shippingService: IShippingService,
+    @Inject('WalletService') private walletService: WalletService | null,
+    @Inject('PriceService') private priceService: PriceService | null,
   ) {}
 
   async get(customerId: string): Promise<Checkout> {
@@ -51,14 +65,17 @@ export class CheckoutService {
     customerId: string,
     request: CheckoutRequest,
   ): Promise<Checkout> {
+    const prices = await this.realPrices(request);
     let subtotal = 0;
 
     const items: Item[] = request.items.map((item) => {
-      const totalCost = item.price * item.quantity;
+      const price = prices.get(item.id) ?? item.price;
+      const totalCost = price * item.quantity;
       subtotal += totalCost;
 
       return {
         ...item,
+        price,
         totalCost,
       };
     });
@@ -106,10 +123,30 @@ export class CheckoutService {
     const checkout = await this.get(customerId);
 
     if (!checkout) {
-      throw new Error('Checkout not found');
+      throw new NotFoundException('Checkout not found');
     }
 
-    const order = await this.ordersService.create(checkout);
+    // Checked before any money moves, because orders cannot be saved without it
+    if (!checkout.shippingAddress?.email) {
+      throw new BadRequestException('A shipping address with email is needed');
+    }
+
+    // A repeated submit reuses the key, so it pays once and orders once
+    const key = checkout.idempotencyKey;
+    await this.walletService?.charge(customerId, checkout.total, key);
+
+    let order: ExistingOrder;
+    try {
+      order = await this.ordersService.create(checkout);
+    } catch (error) {
+      // Give the money back only if orders clearly said no. After a timeout the
+      // order may exist, and submitting again finishes the same purchase.
+      if (this.walletService && error instanceof RefusedException) {
+        await this.walletService.refund(customerId, key);
+        this.logger.warn('order refused, payment refunded');
+      }
+      throw error;
+    }
 
     await this.checkoutRepository.remove(customerId);
 
@@ -122,6 +159,22 @@ export class CheckoutService {
       tax: checkout.tax,
       total: checkout.total,
     });
+  }
+
+  /** Prices from the catalog. Empty if no catalog is configured. */
+  private async realPrices(
+    request: CheckoutRequest,
+  ): Promise<Map<string, number>> {
+    const prices = new Map<string, number>();
+    if (this.priceService) {
+      const ids = [...new Set(request.items.map((item) => item.id))];
+      await Promise.all(
+        ids.map(async (id) =>
+          prices.set(id, await this.priceService.price(id)),
+        ),
+      );
+    }
+    return prices;
   }
 
   private makeid(length) {

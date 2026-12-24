@@ -16,87 +16,38 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-import {
-  BadGatewayException,
-  GatewayTimeoutException,
-  Logger,
-  ServiceUnavailableException,
-} from '@nestjs/common';
 import { Checkout } from '../models/Checkout';
 import { ExistingOrder, Order, OrdersApi } from '../../clients/orders/api';
-import { CircuitBreaker } from './CircuitBreaker';
+import { CallSettings, ResilientClient } from '../../common/ResilientClient';
 import { IOrdersService } from './IOrdersService';
 
-const FIRST_RETRY_WAIT_MS = 200;
-
-interface CallError {
-  name?: string;
-  message?: string;
-  statusCode?: number;
-  cause?: { code?: string };
-}
-
-export interface OrdersCallSettings {
-  timeoutMs: number;
-  maxAttempts: number;
-  breakerFailures: number;
-  breakerOpenMs: number;
-}
-
 export class HttpOrdersService implements IOrdersService {
-  private readonly logger = new Logger(HttpOrdersService.name);
-  private readonly breaker: CircuitBreaker;
+  private readonly client: ResilientClient;
   private ordersApi: OrdersApi;
 
-  constructor(
-    endpoint: string,
-    private readonly settings: OrdersCallSettings,
-  ) {
-    this.breaker = new CircuitBreaker(
-      settings.breakerFailures,
-      settings.breakerOpenMs,
-    );
+  constructor(endpoint: string, settings: CallSettings) {
+    this.client = new ResilientClient('orders', settings);
     this.ordersApi = new OrdersApi(endpoint);
     // Each request gets its own timer, covering the connection and the reply.
     this.ordersApi.addInterceptor((options) => {
-      options.signal = AbortSignal.timeout(this.settings.timeoutMs);
+      options.signal = AbortSignal.timeout(settings.timeoutMs);
     });
   }
 
   async create(checkout: Checkout): Promise<ExistingOrder> {
     // Built first, so a bad checkout never counts as a failure of orders
     const request = this.toOrder(checkout);
+    const key = checkout.idempotencyKey;
+    const headers: Record<string, string> = key
+      ? { 'Idempotency-Key': key }
+      : {};
+
     // Without a key, a repeat could create a second order, so try only once.
-    const attempts = checkout.idempotencyKey ? this.settings.maxAttempts : 1;
-
-    for (let attempt = 1; ; attempt++) {
-      if (!this.breaker.allowsCall()) {
-        this.logger.warn('circuit open, orders not called');
-        throw new ServiceUnavailableException(
-          'Orders is unavailable. Please try again shortly.',
-        );
-      }
-
-      try {
-        const order = await this.send(request, checkout.idempotencyKey);
-        this.breaker.succeeded();
-        return order;
-      } catch (error) {
-        const temporary = this.isTemporary(error);
-        if (temporary) {
-          this.breaker.failed();
-        } else {
-          // Orders answered, so it is available. It refused this request.
-          this.breaker.succeeded();
-        }
-
-        const failure = this.toHttpException(error, attempt);
-        if (!temporary || attempt >= attempts) {
-          throw failure;
-        }
-        await this.waitBeforeRetry(attempt);
-      }
-    }
+    const reply = await this.client.call(
+      () => this.ordersApi.createOrder(request, { headers }),
+      !!key,
+    );
+    return reply.body;
   }
 
   private toOrder(checkout: Checkout): Order {
@@ -113,43 +64,5 @@ export class HttpOrdersService implements IOrdersService {
       },
       items: checkout.items,
     };
-  }
-
-  private async send(request: Order, key?: string): Promise<ExistingOrder> {
-    const headers: { [name: string]: string } = {};
-    if (key) {
-      headers['Idempotency-Key'] = key;
-    }
-
-    const reply = await this.ordersApi.createOrder(request, { headers });
-    return reply.body;
-  }
-
-  // Timeouts and connection errors have no status code
-  private isTemporary(error: CallError): boolean {
-    return error?.statusCode === undefined || error.statusCode >= 500;
-  }
-
-  // Waits grow each time. The random part stops many callers retrying together.
-  private waitBeforeRetry(attempt: number): Promise<void> {
-    const longest = FIRST_RETRY_WAIT_MS * 2 ** (attempt - 1);
-    const wait = longest / 2 + Math.random() * (longest / 2);
-    return new Promise((resolve) => setTimeout(resolve, wait));
-  }
-
-  private toHttpException(error: CallError, attempt: number) {
-    if (error?.name === 'TimeoutError') {
-      this.logger.warn(
-        `attempt ${attempt}: orders did not answer within ${this.settings.timeoutMs}ms`,
-      );
-      // The order may still be saved, so do not claim that it failed.
-      return new GatewayTimeoutException(
-        'Orders did not answer in time. The order may or may not exist.',
-      );
-    }
-
-    const reason = error?.statusCode ?? error?.cause?.code ?? error?.message;
-    this.logger.warn(`attempt ${attempt}: orders call failed: ${reason}`);
-    return new BadGatewayException('Orders could not process the request.');
   }
 }

@@ -1,0 +1,2 @@
+pika==1.5.2
+pydantic-settings==2.16.4
