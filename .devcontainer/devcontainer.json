@@ -24,5 +24,6 @@
       ]
     }
   },
+  "onCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends sysstat",
   "postCreateCommand": "bash scripts/setup/install-hooks.sh && bash scripts/setup/check-tools.sh"
 }
