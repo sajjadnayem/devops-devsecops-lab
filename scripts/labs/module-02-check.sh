@@ -37,6 +37,7 @@ get() { curl -sf --max-time 5 "$@"; }
 
 SECRET=$(openssl rand -hex 32)
 PASSWORD=$(openssl rand -hex 16)
+CREDIT=100000 # enough for three of any product, not for 10000
 PG=127.0.0.1:25432 REDIS=127.0.0.1:26379 AMQP=127.0.0.1:25672
 CATALOG=http://127.0.0.1:28081 ORDERS=http://127.0.0.1:28083 CHECKOUT=http://127.0.0.1:28085
 WALLET=http://127.0.0.1:28086 IDENTITY=http://127.0.0.1:28087
@@ -77,7 +78,7 @@ openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$WORK/signi
 export RETAIL_IDENTITY_DB_ENDPOINT=$PG RETAIL_IDENTITY_DB_PASSWORD=$PASSWORD
 export RETAIL_IDENTITY_TOKEN_PRIVATE_KEY_FILE=$WORK/signing.pem
 export RETAIL_WALLET_DB_ENDPOINT=$PG RETAIL_WALLET_DB_PASSWORD=$PASSWORD
-export RETAIL_WALLET_SERVICE_KEY=$SECRET RETAIL_WALLET_IDENTITY_URL=$IDENTITY RETAIL_WALLET_OPENING_CREDIT=10000
+export RETAIL_WALLET_SERVICE_KEY=$SECRET RETAIL_WALLET_IDENTITY_URL=$IDENTITY RETAIL_WALLET_OPENING_CREDIT=$CREDIT
 for name in identity wallet; do
   (cd application/services/$name && "$PY" -m alembic upgrade head) >"$WORK/migrate-$name.log" 2>&1 ||
     stop_with "$name migration" "$WORK/migrate-$name.log"
@@ -130,10 +131,10 @@ sent() { grep -c "confirmation sent" "$WORK/worker.log"; }
 
 echo
 echo "Wallet and prices"
-check "A new wallet has the opening credit" 10000 "$(balance)"
+check "A new wallet has the opening credit" $CREDIT "$(balance)"
 check "The catalog price is used, not the one sent" $TOTAL "$(prepare 1 | jq .total)"
 check "Submit works" 201 "$(submit)"
-check "The wallet paid the total" $((10000 - TOTAL)) "$(balance)"
+check "The wallet paid the total" $((CREDIT - TOTAL)) "$(balance)"
 prepare 10000 >/dev/null
 check "Too expensive is refused" 402 "$(submit)"
 check "No order was created for it" 1 "$(orders)"
@@ -146,7 +147,7 @@ curl -s -X DELETE $ORDERS/chaos/latency >/dev/null
 check "Submit again works" 201 "$(submit)"
 sleep 4
 check "One order, not several" 2 "$(orders)"
-check "Paid once, not several times" $((10000 - 2 * TOTAL)) "$(balance)"
+check "Paid once, not several times" $((CREDIT - 2 * TOTAL)) "$(balance)"
 
 echo "Redis"
 check "The price is cached" "$PRICE" "$(redis GET "price:$PRODUCT")"
@@ -156,7 +157,7 @@ check "An unfinished checkout expires" yes "$([ "$TTL" -gt 0 ] && echo yes || ec
 
 echo "RabbitMQ"
 check "Each order sent one confirmation" 2 "$(eventually 2 sent)"
-"$PY" - <<'P'
+"$PY" -W ignore::DeprecationWarning - <<'P'
 import os, pika
 with pika.BlockingConnection(pika.URLParameters(os.environ["RETAIL_NOTIFICATION_RABBITMQ_URL"])) as c:
     c.channel().basic_publish("orders-exchange", "", b"broken", pika.BasicProperties(delivery_mode=2))
