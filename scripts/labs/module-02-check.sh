@@ -213,9 +213,9 @@ check "The wallet works through the gateway" 200 "$(code -H "Authorization: Bear
 for path in /proxy/orders "/proxy;x/orders" /utility/panic /api/charges; do
   check "Not public: $path" 404 "$(code "$GATEWAY$path")"
 done
-check "Password guessing is slowed down" yes "$(for _ in $(seq 10); do
+check "Password guessing is slowed down" yes "$([ "$(for _ in $(seq 10); do
   code -H 'Content-Type: application/json' -d '{"email":"alice@example.com","password":"wrong"}' $GATEWAY/api/auth/login; echo
-done | grep -q 429 && echo yes || echo no)"
+done | grep -c 429)" -gt 0 ] && echo yes || echo no)"
 
 echo "Validation, feature flag and request ID"
 check "A negative quantity is refused" 400 "$(prepare -1 | jq .statusCode)"

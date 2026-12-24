@@ -68,7 +68,7 @@ See the [quick reference](../../quick-reference/kafka.md).
 
 | Problem | Cause | Fix |
 |---|---|---|
-| RabbitMQ did not start in time once Kafka was added | Not proven: the first script kept no evidence. It worked after the brokers were started one at a time | Start them in turn, and print state and logs on failure |
+| RabbitMQ did not start in time once Kafka was added | Probably the readiness check itself, see [Tests](testing.md#5-problems-with-the-tests-themselves). The first script kept no evidence | Check the port only, and print state and logs on failure |
 
 ## 9. Security and known limits
 

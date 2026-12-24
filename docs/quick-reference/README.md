@@ -11,5 +11,6 @@ One short note per topic, for revision. Each note links to the full module notes
 | [Calls between services](service-calls.md) | One service is slow or failing, or an order may be duplicated | 02 |
 | [Wallet, Redis and RabbitMQ](wallet-redis-rabbitmq.md) | You test payments, cached data or background jobs | 02 |
 | [Kafka](kafka.md) | You read events, or a consumer falls behind | 02 |
+| [Gateway, logs and tests](gateway-logs-tests.md) | A request is blocked, you follow one order, or you run the tests | 02 |
 
 Add a row here whenever a new note is written. To search all notes on GitHub, press `/` in the repository and type a word.
