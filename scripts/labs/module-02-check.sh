@@ -98,7 +98,7 @@ docker run -d --name check-kafka --memory 640m -p $KAFKA:29092 -e KAFKA_HEAP_OPT
   -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT \
   -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 \
   -e KAFKA_AUTO_CREATE_TOPICS_ENABLE=false apache/kafka:4.3.2 >/dev/null || stop_with "Kafka"
-ready Kafka check-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server $KAFKA \
+ready Kafka check-kafka env KAFKA_HEAP_OPTS=-Xmx96m /opt/kafka/bin/kafka-topics.sh --bootstrap-server $KAFKA \
   --create --if-not-exists --topic orders --partitions 3 --replication-factor 1
 # Each service gets its own login and database
 for name in identity wallet; do
