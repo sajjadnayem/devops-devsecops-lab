@@ -18,9 +18,29 @@ cleanup() {
 trap cleanup EXIT
 trap 'FAILED=1; exit 130' INT TERM
 
-stop_with() { echo "STOPPED: $1"; FAILED=1; [ -n "${2:-}" ] && tail -20 "$2"; exit 1; }
+stop_with() { # stop_with "reason" [log file]
+  echo "STOPPED: $1"
+  FAILED=1
+  [ -n "${2:-}" ] && tail -20 "$2"
+  exit 1
+}
+resources() { free -m | awk 'NR==2{print "Memory available: " $7 " MB"}'; df -h --output=avail,pcent / | awk 'NR==2{print "Disk free: " $1 " (" $2 " used)"}'; }
 check() { # check "name" expected actual
   if [ "$2" = "$3" ]; then echo "PASS  $1"; else echo "FAIL  $1 (expected $2, got $3)"; FAILED=1; fi
+}
+ready() { # ready "name" container command...   waits for a database or broker
+  local name=$1 container=$2 end=$((SECONDS + 120)); shift 2
+  while [ $SECONDS -lt $end ]; do
+    docker exec "$container" "$@" >/dev/null 2>&1 && return
+    [ "$(docker inspect -f '{{.State.Running}}' "$container")" = true ] || break
+    sleep 1
+  done
+  echo "--- $container"
+  docker inspect -f 'state={{.State.Status}} exit={{.State.ExitCode}} out-of-memory={{.State.OOMKilled}}' "$container"
+  docker logs --tail 25 "$container" 2>&1
+  docker exec "$container" "$@" 2>&1 | tail -10
+  resources
+  stop_with "$name did not become ready"
 }
 wait_for() { # wait_for "name" log command...
   local name=$1 log=$2; shift 2
@@ -59,12 +79,16 @@ wait $B5 || stop_with "container images" "$WORK/build-images.log"
 PY=$WORK/venv/bin/python
 
 echo "Starting databases and services..."
+resources
 docker run -d --name check-postgres --memory 256m -p $PG:5432 \
   -e POSTGRES_PASSWORD="$PASSWORD" postgres:17.12 >/dev/null || stop_with "PostgreSQL"
 docker run -d --name check-redis --memory 64m -p $REDIS:6379 redis:8.12.2 >/dev/null || stop_with "Redis"
 docker run -d --name check-rabbitmq --hostname check-rabbitmq --memory 512m -p $AMQP:5672 \
   -e RABBITMQ_DEFAULT_USER=store -e RABBITMQ_DEFAULT_PASS="$PASSWORD" \
   rabbitmq:4.4.2-management >/dev/null || stop_with "RabbitMQ"
+# One at a time: starting everything together is too much for two cores
+ready PostgreSQL check-postgres pg_isready -h 127.0.0.1 -U postgres
+ready RabbitMQ check-rabbitmq rabbitmq-diagnostics -q check_port_connectivity
 # One Kafka node that is both broker and controller. It uses the same port
 # inside and outside, because it tells its clients which address to use.
 docker run -d --name check-kafka --memory 640m -p $KAFKA:29092 -e KAFKA_HEAP_OPTS="-Xms256m -Xmx256m" \
@@ -74,10 +98,8 @@ docker run -d --name check-kafka --memory 640m -p $KAFKA:29092 -e KAFKA_HEAP_OPT
   -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT \
   -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 \
   -e KAFKA_AUTO_CREATE_TOPICS_ENABLE=false apache/kafka:4.3.2 >/dev/null || stop_with "Kafka"
-wait_for PostgreSQL "" docker exec check-postgres pg_isready -h 127.0.0.1 -U postgres
-wait_for RabbitMQ "" docker exec check-rabbitmq rabbitmq-diagnostics -q check_port_connectivity
-topic() { docker exec check-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server $KAFKA "$@"; }
-wait_for Kafka "" topic --create --if-not-exists --topic orders --partitions 3 --replication-factor 1
+ready Kafka check-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server $KAFKA \
+  --create --if-not-exists --topic orders --partitions 3 --replication-factor 1
 # Each service gets its own login and database
 for name in identity wallet; do
   docker exec check-postgres psql -qU postgres \
@@ -178,7 +200,7 @@ with pika.BlockingConnection(pika.URLParameters(os.environ["RETAIL_NOTIFICATION_
 P
 check "A broken message goes to the dead queue" 1 "$(eventually 1 dead)"
 docker restart check-rabbitmq >/dev/null
-wait_for RabbitMQ "" docker exec check-rabbitmq rabbitmq-diagnostics -q check_port_connectivity
+ready RabbitMQ check-rabbitmq rabbitmq-diagnostics -q check_port_connectivity
 check "The dead queue survives a broker restart" 1 "$(eventually 1 dead)"
 kill "$WORKER"; wait "$WORKER" 2>/dev/null
 start failing-worker application/workers/notification env RETAIL_NOTIFICATION_SIMULATE_FAILURE=true "$PY" -m app
