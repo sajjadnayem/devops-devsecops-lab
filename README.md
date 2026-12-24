@@ -23,6 +23,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [Logs and request IDs](docs/modules/02-application-architecture/logs-and-request-ids.md) | Following one order through every service |
 | [Tests](docs/modules/02-application-architecture/testing.md) | Unit, integration and contract tests, and known problems |
 | [Module 02 review](docs/modules/02-application-architecture/module-review.md) | One order through every component |
+| [Linux core](docs/modules/03-linux-and-containers/linux-core.md) | Processes, signals, permissions and systemd |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |

@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | 01 | Project Foundation | 4 | $0 | Completed |
 | 02 | Application Architecture | 10 | $0 | Completed |
-| 03 | Linux Internals, Docker and Containerization | 9 | $0 | Not Started |
+| 03 | Linux Internals, Docker and Containerization | 9 | $0 | In Progress |
 | 04 | AWS Fundamentals | 8 | $4 | Not Started |
 | 05 | Terraform | 8 | $4 | Not Started |
 | 06 | Ansible | 5 | $2 | Not Started |
@@ -90,7 +90,7 @@ Status: Completed on 2026-12-24. From 2.4 on, Claude wrote and tested the code a
 - [ ] 3.10 Scripting drill: log parsing, sorting and text processing in Bash and Python (**L**)
 - [ ] 3.11 Break-and-fix lab and module review
 
-Status: Not Started
+Status: In Progress. 3.1 is practised and documented on 2026-12-24. Its knowledge check is still open
 
 ## Module 04: AWS Fundamentals
 
