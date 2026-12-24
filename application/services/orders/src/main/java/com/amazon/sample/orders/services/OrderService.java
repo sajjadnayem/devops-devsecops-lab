@@ -22,6 +22,7 @@ import com.amazon.sample.orders.entities.OrderEntity;
 import com.amazon.sample.orders.messaging.OrdersEventHandler;
 import com.amazon.sample.orders.repositories.OrderRepository;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +30,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.relational.core.mapping.event.AbstractRelationalEventListener;
 import org.springframework.data.relational.core.mapping.event.AfterSaveEvent;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 @Slf4j
@@ -41,13 +42,41 @@ public class OrderService extends AbstractRelationalEventListener<OrderEntity> {
   @Autowired
   private OrdersEventHandler eventHandler;
 
-  @Transactional
+  @Autowired
+  private TransactionTemplate transaction;
+
+  /**
+   * Saves an order once per idempotency key. A repeated key returns the order
+   * that was saved the first time. An order without a key is always saved.
+   */
   public OrderEntity create(OrderEntity order) {
     System.out.println(order);
 
-    OrderEntity entity = repository.save(order);
+    Optional<OrderEntity> earlier = findEarlier(order.getIdempotencyKey());
+    if (earlier.isPresent()) {
+      return earlier.get();
+    }
 
-    return entity;
+    try {
+      return transaction.execute(status -> repository.save(order));
+    } catch (RuntimeException e) {
+      // Two repeats can both pass the check above. The unique index lets only
+      // one of them save, and the other one ends up here.
+      return findEarlier(order.getIdempotencyKey()).orElseThrow(() -> e);
+    }
+  }
+
+  private Optional<OrderEntity> findEarlier(String idempotencyKey) {
+    if (idempotencyKey == null) {
+      return Optional.empty();
+    }
+    Optional<OrderEntity> earlier = repository.findByIdempotencyKey(
+      idempotencyKey
+    );
+    earlier.ifPresent(o ->
+      log.info("Repeated request, returning existing order {}", o.getId())
+    );
+    return earlier;
   }
 
   public List<OrderEntity> list() {

@@ -16,6 +16,7 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { Checkout } from './models/Checkout';
 import { CheckoutRequest } from './models/CheckoutRequest';
@@ -87,6 +88,7 @@ export class CheckoutService {
       shippingAddress: request.shippingAddress,
       deliveryOptionToken: request.deliveryOptionToken,
       items,
+      idempotencyKey: randomUUID(),
       paymentId: this.makeid(16),
       paymentToken: this.makeid(32),
       subtotal,

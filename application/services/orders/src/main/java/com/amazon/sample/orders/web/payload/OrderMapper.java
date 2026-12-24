@@ -31,5 +31,6 @@ public interface OrderMapper {
 
   @Mapping(target = "id", ignore = true)
   @Mapping(target = "createdDate", ignore = true)
+  @Mapping(target = "idempotencyKey", ignore = true)
   OrderEntity toOrderEntity(Order order);
 }

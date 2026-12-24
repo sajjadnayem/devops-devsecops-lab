@@ -41,20 +41,28 @@ export class HttpOrdersService implements IOrdersService {
   }
 
   async create(checkout: Checkout): Promise<ExistingOrder> {
+    const headers: { [name: string]: string } = {};
+    if (checkout.idempotencyKey) {
+      headers['Idempotency-Key'] = checkout.idempotencyKey;
+    }
+
     return this.ordersApi
-      .createOrder({
-        shippingAddress: {
-          firstName: checkout.shippingAddress.firstName,
-          lastName: checkout.shippingAddress.lastName,
-          email: checkout.shippingAddress.email,
-          address1: checkout.shippingAddress.address1,
-          address2: checkout.shippingAddress.address2,
-          city: checkout.shippingAddress.city,
-          zipCode: checkout.shippingAddress.zip,
-          state: checkout.shippingAddress.state,
+      .createOrder(
+        {
+          shippingAddress: {
+            firstName: checkout.shippingAddress.firstName,
+            lastName: checkout.shippingAddress.lastName,
+            email: checkout.shippingAddress.email,
+            address1: checkout.shippingAddress.address1,
+            address2: checkout.shippingAddress.address2,
+            city: checkout.shippingAddress.city,
+            zipCode: checkout.shippingAddress.zip,
+            state: checkout.shippingAddress.state,
+          },
+          items: checkout.items,
         },
-        items: checkout.items,
-      })
+        { headers },
+      )
       .then((value) => {
         return value.body;
       })
