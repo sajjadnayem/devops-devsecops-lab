@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
 **Current module:** 03, Linux Internals, Docker and Containerization
-**Next milestone:** 3.8
+**Next milestone:** 3.9
 **AWS spending limit:** $80 for the whole project, $0 spent so far
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -85,12 +85,12 @@ Status: Completed on 2026-12-24. From 2.4 on, Claude wrote and tested the code a
 - [x] 3.5 Multi-stage builds, distroless images, image size reduction (**L**)
 - [x] 3.6 Docker networking and embedded DNS (**L**)
 - [x] 3.7 Volumes, bind mounts, backup and restore (**L**)
-- [ ] 3.8 Full Docker Compose stack with profiles, health checks and memory limits (**L**)
+- [x] 3.8 Full Docker Compose stack with profiles, health checks and memory limits (**L**)
 - [ ] 3.9 Container security: non-root, capabilities, read-only filesystem, Trivy scan, private registry (**L**)
 - [ ] 3.10 Scripting drill: log parsing, sorting and text processing in Bash and Python (**L**)
 - [ ] 3.11 Break-and-fix lab and module review
 
-Status: In Progress. 3.1 to 3.7 completed by 2026-12-25
+Status: In Progress. 3.1 to 3.8 completed by 2026-12-25
 
 ## Module 04: AWS Fundamentals
 

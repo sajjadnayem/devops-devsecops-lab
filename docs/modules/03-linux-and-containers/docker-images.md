@@ -101,7 +101,7 @@ To look into a container without a shell, borrow the tools of another one:
 docker run --rm --network container:<name> nginx:1.30.9-alpine wget -qO- localhost:8080/health
 ```
 
-A health check in Compose cannot use `sh` or `curl` with this image either. We solve that in 3.8.
+A health check in Compose cannot use `sh` or `curl` with this image either, so catalog has none. Kubernetes checks a service from outside, and will not need them.
 
 ## 10. Quick revision
 
