@@ -17,5 +17,6 @@ One short note per topic, for revision. Each note links to the full module notes
 | [What a container is made of](container-by-hand.md) | You look inside a container from the host, or it hits a limit | 03 |
 | [Docker images](docker-images.md) | You build an image, it is too large, or it stops slowly | 03 |
 | [Docker networking](docker-networking.md) | Containers cannot reach each other, or a port is open too widely | 03 |
+| [Volumes and backup](volumes-and-backup.md) | You keep, save or restore data | 03 |
 
 Add a row here whenever a new note is written. To search all notes on GitHub, press `/` in the repository and type a word.
