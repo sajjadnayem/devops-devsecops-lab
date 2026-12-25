@@ -8,6 +8,13 @@ x-wallet-db: &wallet-db
   RETAIL_WALLET_DB_ENDPOINT: postgres:5432
   RETAIL_WALLET_DB_PASSWORD: ${WALLET_DB_PASSWORD:?run the setup first}
 
+x-java-health: &java-health
+  test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+  interval: 10s
+  timeout: 3s
+  retries: 10
+  start_period: 90s
+
 x-python-health: &python-health
   test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8080/health/ready', timeout=2)"]
   interval: 10s
@@ -92,6 +99,271 @@ services:
     depends_on:
       wallet-migrate: { condition: service_completed_successfully }
       identity: { condition: service_healthy }
+  mariadb:
+      image: mariadb:12.3.4@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+      environment:
+        MARIADB_RANDOM_ROOT_PASSWORD: "1"
+        MARIADB_ROOT_HOST: localhost
+        MARIADB_DATABASE: catalogdb
+        MARIADB_USER: catalog_user
+        MARIADB_PASSWORD: ${CATALOG_DB_PASSWORD:?run the setup first}
+      volumes:
+        - mariadb-data:/var/lib/mysql
+      networks: [data]
+      mem_limit: 256m
+      restart: unless-stopped
+      healthcheck:
+        test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+        interval: 5s
+        timeout: 3s
+        retries: 10
+        start_period: 60s
+  redis:
+    image: redis:8.12.2@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
+    command: ["redis-server", "--save", ""]
+    tmpfs: [/data]
+    networks: [data]
+    mem_limit: 64m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  dynamodb:
+    image: amazon/dynamodb-local:3.3.2@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86
+    command: ["-Xmx128m", "-jar", "DynamoDBLocal.jar", "-inMemory"]
+    networks: [data]
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/8000"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+
+  catalog:
+    image: store/catalog:dev
+    build: services/catalog
+    environment:
+      RETAIL_CATALOG_PERSISTENCE_PROVIDER: mysql
+      RETAIL_CATALOG_PERSISTENCE_ENDPOINT: mariadb:3306
+      RETAIL_CATALOG_PERSISTENCE_PASSWORD: ${CATALOG_DB_PASSWORD:?run the setup first}
+    networks: [app, data]
+    mem_limit: 64m
+    restart: unless-stopped
+    depends_on:
+      mariadb: { condition: service_healthy }
+
+  cart:
+    image: store/cart:dev
+    build:
+      context: services/cart
+      dockerfile: ../../docker/java.Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      RETAIL_CART_PERSISTENCE_PROVIDER: dynamodb
+      RETAIL_CART_PERSISTENCE_DYNAMODB_ENDPOINT: http://dynamodb:8000
+      RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE: "true"
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+    networks: [app, data]
+    mem_limit: 512m
+    restart: unless-stopped
+    stop_grace_period: 35s
+    healthcheck: *java-health
+    depends_on:
+      dynamodb: { condition: service_healthy, restart: true }
+
+  orders:
+    image: store/orders:dev
+    build:
+      context: services/orders
+      dockerfile: ../../docker/java.Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+      RETAIL_ORDERS_PERSISTENCE_PROVIDER: postgres
+      RETAIL_ORDERS_PERSISTENCE_ENDPOINT: postgres:5432
+      RETAIL_ORDERS_PERSISTENCE_NAME: orders
+      RETAIL_ORDERS_PERSISTENCE_USERNAME: orders_user
+      RETAIL_ORDERS_PERSISTENCE_PASSWORD: ${ORDERS_DB_PASSWORD:?run the setup first}
+      RETAIL_ORDERS_MESSAGING_PROVIDER: ${ORDERS_MESSAGING:-in-memory}
+      RETAIL_ORDERS_MESSAGING_RABBITMQ_ADDRESSES: rabbitmq:5672
+      RETAIL_ORDERS_MESSAGING_RABBITMQ_USERNAME: store
+      RETAIL_ORDERS_MESSAGING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?run the setup first}
+      RETAIL_ORDERS_KAFKA_BROKERS: ${ORDERS_KAFKA_BROKERS:-}
+    networks: [app, data]
+    mem_limit: 512m
+    restart: unless-stopped
+    stop_grace_period: 35s
+    healthcheck: *java-health
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy, required: false }
+
+  checkout:
+    image: store/checkout:dev
+    build:
+      context: services/checkout
+      dockerfile: ../../docker/checkout.Dockerfile
+    environment:
+      RETAIL_CHECKOUT_LOG_FORMAT: json
+      RETAIL_CHECKOUT_ENDPOINTS_ORDERS: http://orders:8080
+      RETAIL_CHECKOUT_ENDPOINTS_WALLET: http://wallet:8080
+      RETAIL_CHECKOUT_ENDPOINTS_CATALOG: http://catalog:8080
+      RETAIL_CHECKOUT_WALLET_SERVICE_KEY: ${WALLET_SERVICE_KEY:?run the setup first}
+      RETAIL_CHECKOUT_PERSISTENCE_PROVIDER: redis
+      RETAIL_CHECKOUT_PERSISTENCE_REDIS_URL: redis://redis:6379
+    networks: [app, data]
+    mem_limit: 256m
+    restart: unless-stopped
+    stop_grace_period: 15s
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      redis: { condition: service_healthy }
+      catalog: { condition: service_started }
+      wallet: { condition: service_healthy }
+      orders: { condition: service_healthy }
+
+  ui:
+    image: store/ui:dev
+    build:
+      context: services/ui
+      dockerfile: ../../docker/java.Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      RETAIL_UI_ENDPOINTS_CATALOG: http://catalog:8080
+      RETAIL_UI_ENDPOINTS_CARTS: http://cart:8080
+      RETAIL_UI_ENDPOINTS_CHECKOUT: http://checkout:8080
+      RETAIL_UI_ENDPOINTS_ORDERS: http://orders:8080
+    networks: [app]
+    mem_limit: 512m
+    restart: unless-stopped
+    stop_grace_period: 35s
+    healthcheck: *java-health
+    depends_on:
+      catalog: { condition: service_started }
+      cart: { condition: service_healthy }
+      checkout: { condition: service_healthy }
+
+  gateway:
+    image: store/gateway:dev
+    build:
+      context: .
+      dockerfile: docker/gateway.Dockerfile
+    environment:
+      IDENTITY_ADDRESS: identity:8080
+      WALLET_ADDRESS: wallet:8080
+      UI_ADDRESS: ui:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [app]
+    mem_limit: 64m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/gateway-health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      identity: { condition: service_healthy, restart: true }
+      wallet: { condition: service_healthy, restart: true }
+      ui: { condition: service_healthy, restart: true }
+  rabbitmq:
+      image: rabbitmq:4.4.2-management@sha256:55a4d0c7057da93a9888eaba861745a673c863b6fd161e2bb01f0de4802c1df5
+      profiles: [events]
+      hostname: rabbitmq
+      environment:
+        RABBITMQ_DEFAULT_USER: store
+        RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?run the setup first}
+      volumes:
+        - rabbitmq-data:/var/lib/rabbitmq
+      networks: [data]
+      mem_limit: 512m
+      restart: unless-stopped
+      stop_grace_period: 30s
+      healthcheck:
+        test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/5672"]
+        interval: 5s
+        timeout: 3s
+        retries: 10
+        start_period: 60s
+  kafka:
+    image: &kafka-image apache/kafka:4.3.2@sha256:852a0d49fc4e656b022e7f23785411802c9a088c78a7c5e39f33969de9c227a7
+    profiles: [events]
+    environment:
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx256m
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    networks: [data]
+    mem_limit: 640m
+    restart: unless-stopped
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/9092"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 60s
+
+  kafka-topics:
+    image: *kafka-image
+    profiles: [events]
+    command: ["/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:9092", "--create", "--if-not-exists", "--topic", "orders", "--partitions", "3", "--replication-factor", "1"]
+    environment:
+      KAFKA_HEAP_OPTS: -Xmx96m
+    networks: [data]
+    mem_limit: 256m
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  notification:
+    image: store/notification:dev
+    build:
+      context: workers/notification
+      dockerfile: ../../docker/python.Dockerfile
+    profiles: [events]
+    environment:
+      RETAIL_NOTIFICATION_RABBITMQ_URL: amqp://store:${RABBITMQ_PASSWORD:?run the setup first}@rabbitmq:5672/%2F
+    networks: [data]
+    mem_limit: 128m
+    restart: unless-stopped
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+
+  fraud:
+    image: store/fraud:dev
+    build:
+      context: workers/fraud
+      dockerfile: ../../docker/python.Dockerfile
+    profiles: [events]
+    environment:
+      RETAIL_FRAUD_KAFKA_BROKERS: kafka:9092
+    networks: [data]
+    mem_limit: 128m
+    restart: unless-stopped
+    depends_on:
+      kafka-topics: { condition: service_completed_successfully }
 
 networks:
   app:
@@ -100,6 +372,9 @@ networks:
 
 volumes:
   postgres-data:
+  mariadb-data:
+  rabbitmq-data:
+  kafka-data:
 
 secrets:
   signing-key:
