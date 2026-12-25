@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
 **Current module:** 03, Linux Internals, Docker and Containerization
-**Next milestone:** 3.4
+**Next milestone:** 3.6
 **AWS spending limit:** $80 for the whole project, $0 spent so far
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -81,8 +81,8 @@ Status: Completed on 2026-12-24. From 2.4 on, Claude wrote and tested the code a
 - [x] 3.1 Linux core: processes, signals, systemd, file permissions, logs (**L**)
 - [x] 3.2 Linux diagnostics: `top`, `vmstat`, `iostat`, `ss`, `strace`, load, memory pressure (**L**)
 - [x] 3.3 Build a container by hand: namespaces, cgroups, veth pairs, bridge (**L**)
-- [ ] 3.4 Dockerfiles, layers, cache, container lifecycle, PID 1 and graceful shutdown (**L**)
-- [ ] 3.5 Multi-stage builds, distroless images, image size reduction (**L**)
+- [x] 3.4 Dockerfiles, layers, cache, container lifecycle, PID 1 and graceful shutdown (**L**)
+- [x] 3.5 Multi-stage builds, distroless images, image size reduction (**L**)
 - [ ] 3.6 Docker networking and embedded DNS (**L**)
 - [ ] 3.7 Volumes, bind mounts, backup and restore (**L**)
 - [ ] 3.8 Full Docker Compose stack with profiles, health checks and memory limits (**L**)
@@ -90,7 +90,7 @@ Status: Completed on 2026-12-24. From 2.4 on, Claude wrote and tested the code a
 - [ ] 3.10 Scripting drill: log parsing, sorting and text processing in Bash and Python (**L**)
 - [ ] 3.11 Break-and-fix lab and module review
 
-Status: In Progress. 3.1 to 3.3 completed on 2026-12-24
+Status: In Progress. 3.1 to 3.5 completed by 2026-12-25
 
 ## Module 04: AWS Fundamentals
 
