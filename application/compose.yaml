@@ -1,0 +1,106 @@
+name: store
+
+x-identity-db: &identity-db
+  RETAIL_IDENTITY_DB_ENDPOINT: postgres:5432
+  RETAIL_IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?run the setup first}
+
+x-wallet-db: &wallet-db
+  RETAIL_WALLET_DB_ENDPOINT: postgres:5432
+  RETAIL_WALLET_DB_PASSWORD: ${WALLET_DB_PASSWORD:?run the setup first}
+
+x-python-health: &python-health
+  test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8080/health/ready', timeout=2)"]
+  interval: 10s
+  timeout: 3s
+  retries: 5
+  start_period: 20s
+
+services:
+  postgres:
+    image: postgres:17.12@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run the setup first}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?run the setup first}
+      WALLET_DB_PASSWORD: ${WALLET_DB_PASSWORD:?run the setup first}
+      ORDERS_DB_PASSWORD: ${ORDERS_DB_PASSWORD:?run the setup first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres-init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    networks: [data]
+    mem_limit: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
+  identity-migrate:
+    image: store/identity:dev
+    build: &identity-build
+      context: services/identity
+      dockerfile: ../../docker/python.Dockerfile
+    command: ["alembic", "upgrade", "head"]
+    environment: *identity-db
+    networks: [data]
+    mem_limit: 128m
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  identity:
+    image: store/identity:dev
+    build: *identity-build
+    user: "1000:1000"
+    environment:
+      <<: *identity-db
+      RETAIL_IDENTITY_TOKEN_PRIVATE_KEY_FILE: /run/secrets/signing-key
+    secrets: [signing-key]
+    networks: [app, data]
+    mem_limit: 256m
+    restart: unless-stopped
+    stop_grace_period: 15s
+    healthcheck: *python-health
+    depends_on:
+      identity-migrate: { condition: service_completed_successfully }
+
+  wallet-migrate:
+    image: store/wallet:dev
+    build: &wallet-build
+      context: services/wallet
+      dockerfile: ../../docker/python.Dockerfile
+    command: ["alembic", "upgrade", "head"]
+    environment: *wallet-db
+    networks: [data]
+    mem_limit: 128m
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  wallet:
+    image: store/wallet:dev
+    build: *wallet-build
+    environment:
+      <<: *wallet-db
+      RETAIL_WALLET_SERVICE_KEY: ${WALLET_SERVICE_KEY:?run the setup first}
+      RETAIL_WALLET_IDENTITY_URL: http://identity:8080
+      RETAIL_WALLET_OPENING_CREDIT: 100000
+    networks: [app, data]
+    mem_limit: 128m
+    restart: unless-stopped
+    stop_grace_period: 15s
+    healthcheck: *python-health
+    depends_on:
+      wallet-migrate: { condition: service_completed_successfully }
+      identity: { condition: service_healthy }
+
+networks:
+  app:
+  data:
+    internal: true
+
+volumes:
+  postgres-data:
+
+secrets:
+  signing-key:
+    file: ${HOME}/.identity/signing-key.pem
