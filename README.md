@@ -26,6 +26,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [Linux core](docs/modules/03-linux-and-containers/linux-core.md) | Processes, signals, permissions and systemd |
 | [Linux diagnostics](docs/modules/03-linux-and-containers/linux-diagnostics.md) | Finding out why a machine is slow |
 | [A container by hand](docs/modules/03-linux-and-containers/container-by-hand.md) | Namespaces, cgroups and a virtual network without Docker |
+| [Docker images](docs/modules/03-linux-and-containers/docker-images.md) | Dockerfile, layers, PID 1 and multi-stage builds |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |

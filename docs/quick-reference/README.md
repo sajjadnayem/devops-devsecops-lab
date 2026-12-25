@@ -15,5 +15,6 @@ One short note per topic, for revision. Each note links to the full module notes
 | [Linux processes, permissions and systemd](linux-core.md) | A process stops, a file is refused, or a service does not start | 03 |
 | [Find out why a machine is slow](linux-diagnostics.md) | CPU, memory, disk or network is the bottleneck | 03 |
 | [What a container is made of](container-by-hand.md) | You look inside a container from the host, or it hits a limit | 03 |
+| [Docker images](docker-images.md) | You build an image, it is too large, or it stops slowly | 03 |
 
 Add a row here whenever a new note is written. To search all notes on GitHub, press `/` in the repository and type a word.
