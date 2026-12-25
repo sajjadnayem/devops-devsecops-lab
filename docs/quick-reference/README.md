@@ -19,5 +19,6 @@ One short note per topic, for revision. Each note links to the full module notes
 | [Docker networking](docker-networking.md) | Containers cannot reach each other, or a port is open too widely | 03 |
 | [Volumes and backup](volumes-and-backup.md) | You keep, save or restore data | 03 |
 | [Docker Compose](docker-compose.md) | You start the whole store, or one of its containers fails | 03 |
+| [Container security](container-security.md) | You lock a container down, scan an image, or use the private registry | 03 |
 
 Add a row here whenever a new note is written. To search all notes on GitHub, press `/` in the repository and type a word.
