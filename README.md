@@ -2,7 +2,7 @@
 
 A hands-on learning project: an online store built on the [AWS Retail Store sample](https://github.com/aws-containers/retail-store-sample-app), extended with our own services and taken from a development workspace to a secured, observable and automated deployment on AWS.
 
-**Status:** Modules 01 and 02 are complete. The store runs in the Codespace with our own identity, wallet, notification and fraud services, an account app and a gateway. Next is Module 03: Linux and containers.
+**Status:** Modules 01 and 02 are complete, and Module 03 (Linux and containers) is in progress. The whole store runs with Docker Compose in the Codespace: the AWS sample, our own identity, wallet, notification and fraud services, an account app and a gateway.
 
 | Read this | For |
 |---|---|
@@ -29,6 +29,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [Docker images](docs/modules/03-linux-and-containers/docker-images.md) | Dockerfile, layers, PID 1 and multi-stage builds |
 | [Docker networking](docs/modules/03-linux-and-containers/docker-networking.md) | Names, separate networks and published ports |
 | [Volumes, backup and restore](docs/modules/03-linux-and-containers/volumes-and-backup.md) | Keeping data, and proving that a backup works |
+| [The full store in Docker Compose](docs/modules/03-linux-and-containers/docker-compose.md) | Startup order, health checks, profiles and memory limits |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |

@@ -102,7 +102,7 @@ Known limits:
 | No limit on sign-in attempts | 12.6 and 16.6 |
 | Registration reveals that an email is already used | Accepted for the lab |
 | One signing key, with no way to change it smoothly | Module 11, secret management |
-| `identity_user` is a database superuser in the lab | Separate limited logins when services share one server, in 3.8 |
+| `identity_user` was a database superuser in the first lab | Solved in 3.8: Compose gives each service its own limited login |
 
 ## 10. Quick revision
 

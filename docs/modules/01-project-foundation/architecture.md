@@ -122,7 +122,7 @@ One helpful detail: orders publishes to a RabbitMQ **fanout exchange**. Our work
 
 ## 6. Memory plan
 
-These are planning estimates. We measure the real numbers in milestone 3.8.
+These are planning estimates. In milestone 3.8 we measured less: about 1.06 GB for `core` and 0.69 GB for `platform`, without load. See [Docker Compose](../03-linux-and-containers/docker-compose.md). In the end only RabbitMQ, Kafka and the workers became a profile, called `events`.
 
 | Compose profile | Contents | Estimated memory |
 |---|---|---|
