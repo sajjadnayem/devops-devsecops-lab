@@ -1,0 +1,5 @@
+*
+!gateway
+!frontend/account
+**/node_modules
+**/dist
