@@ -151,6 +151,33 @@ Where each topic from your own list is practised. Numbers refer to milestones in
 | Ingress troubleshooting: 500, 502, 503, 504 | 8.20 |
 | Progressive delivery and automated rollback | 9.4, 9.5 |
 
+## Added after the full topic review
+
+| Topic | Milestone |
+|---|---|
+| Linux networking and packet analysis | 3.12 |
+| Linux administration, container runtimes, seccomp, AppArmor | 3.13 |
+| Python basics and operations scripts | 3.10, 13.11 |
+| Queue backlog, consumer lag and memory leaks | 3.11 |
+| Git branching, releases, semantic versioning | 7.9 |
+| Reusable workflows and infrastructure testing | 5.4, 7.2 |
+| Platform engineering | 9.9 |
+| Certificates and PKI | 11.15 |
+| Distributed systems theory and gRPC | 15.9 |
+| IAM permission boundaries and Access Analyzer | 4.3 |
+| S3 replication, access points and Object Lock | 4.8 |
+| Kubernetes quotas, topology spread, webhooks, audit logs | 8.7, 8.10, 8.13, 8.17 |
+| X-Ray and Container Insights | 10.9 |
+| Istio traffic management and fault injection | 11.12 |
+| Cloudflare developer platform | 12.7 |
+| AWS WAF and Route 53 routing policies | 13.9 |
+| AWS Backup and immutable backups | 15.5 |
+| SLA, toil, capacity planning, postmortems | 15.1 |
+| Business impact analysis and ransomware recovery | 15.7 |
+| Leaked-credential response | 16.5 |
+| OWASP API Security Top 10 | 16.6 |
+| Privileged access management | 16.8 |
+
 ## Topics you will study rather than build
 
 | Topic | Why | What you do instead |
