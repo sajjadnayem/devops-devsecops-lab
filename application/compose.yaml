@@ -22,8 +22,19 @@ x-python-health: &python-health
   retries: 5
   start_period: 20s
 
+x-locked: &locked
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-locked-app: &locked-app
+  <<: *locked
+  read_only: true
+  tmpfs: ["/tmp:size=32m"]
+
 services:
   postgres:
+    <<: *locked
+    user: postgres
     image: postgres:17.12@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run the setup first}
@@ -44,6 +55,7 @@ services:
       start_period: 30s
 
   identity-migrate:
+    <<: *locked-app
     image: store/identity:dev
     build: &identity-build
       context: services/identity
@@ -56,6 +68,7 @@ services:
       postgres: { condition: service_healthy }
 
   identity:
+    <<: *locked-app
     image: store/identity:dev
     build: *identity-build
     user: "1000:1000"
@@ -72,6 +85,7 @@ services:
       identity-migrate: { condition: service_completed_successfully }
 
   wallet-migrate:
+    <<: *locked-app
     image: store/wallet:dev
     build: &wallet-build
       context: services/wallet
@@ -84,6 +98,7 @@ services:
       postgres: { condition: service_healthy }
 
   wallet:
+    <<: *locked-app
     image: store/wallet:dev
     build: *wallet-build
     environment:
@@ -100,6 +115,8 @@ services:
       wallet-migrate: { condition: service_completed_successfully }
       identity: { condition: service_healthy }
   mariadb:
+      <<: *locked
+      user: mysql
       image: mariadb:12.3.4@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
       environment:
         MARIADB_RANDOM_ROOT_PASSWORD: "1"
@@ -119,6 +136,8 @@ services:
         retries: 10
         start_period: 60s
   redis:
+    <<: *locked-app
+    user: redis
     image: redis:8.12.2@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
     command: ["redis-server", "--save", ""]
     tmpfs: [/data]
@@ -132,6 +151,7 @@ services:
       retries: 5
 
   dynamodb:
+    <<: *locked
     image: amazon/dynamodb-local:3.3.2@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86
     command: ["-Xmx128m", "-jar", "DynamoDBLocal.jar", "-inMemory"]
     networks: [data]
@@ -145,6 +165,7 @@ services:
       start_period: 20s
 
   catalog:
+    <<: *locked-app
     image: store/catalog:dev
     build: services/catalog
     environment:
@@ -158,6 +179,7 @@ services:
       mariadb: { condition: service_healthy }
 
   cart:
+    <<: *locked-app
     image: store/cart:dev
     build:
       context: services/cart
@@ -178,6 +200,7 @@ services:
       dynamodb: { condition: service_healthy, restart: true }
 
   orders:
+    <<: *locked-app
     image: store/orders:dev
     build:
       context: services/orders
@@ -205,6 +228,7 @@ services:
       rabbitmq: { condition: service_healthy, required: false }
 
   checkout:
+    <<: *locked-app
     image: store/checkout:dev
     build:
       context: services/checkout
@@ -234,6 +258,7 @@ services:
       orders: { condition: service_healthy }
 
   ui:
+    <<: *locked-app
     image: store/ui:dev
     build:
       context: services/ui
@@ -255,6 +280,11 @@ services:
       checkout: { condition: service_healthy }
 
   gateway:
+    <<: *locked-app
+    tmpfs:
+      - "/tmp:size=16m"
+      - "/etc/nginx/conf.d:size=1m,uid=101,gid=101,mode=0755"
+      - "/var/cache/nginx:size=16m,uid=101,gid=101,mode=0755"
     image: store/gateway:dev
     build:
       context: .
@@ -279,6 +309,8 @@ services:
       wallet: { condition: service_healthy, restart: true }
       ui: { condition: service_healthy, restart: true }
   rabbitmq:
+      <<: *locked
+      user: rabbitmq
       image: rabbitmq:4.4.2-management@sha256:55a4d0c7057da93a9888eaba861745a673c863b6fd161e2bb01f0de4802c1df5
       profiles: [events]
       hostname: rabbitmq
@@ -298,6 +330,7 @@ services:
         retries: 10
         start_period: 60s
   kafka:
+    <<: *locked
     image: &kafka-image apache/kafka:4.3.2@sha256:852a0d49fc4e656b022e7f23785411802c9a088c78a7c5e39f33969de9c227a7
     profiles: [events]
     environment:
@@ -327,6 +360,7 @@ services:
       start_period: 60s
 
   kafka-topics:
+    <<: *locked
     image: *kafka-image
     profiles: [events]
     command: ["/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "kafka:9092", "--create", "--if-not-exists", "--topic", "orders", "--partitions", "3", "--replication-factor", "1"]
@@ -338,6 +372,7 @@ services:
       kafka: { condition: service_healthy }
 
   notification:
+    <<: *locked-app
     image: store/notification:dev
     build:
       context: workers/notification
@@ -352,6 +387,7 @@ services:
       rabbitmq: { condition: service_healthy }
 
   fraud:
+    <<: *locked-app
     image: store/fraud:dev
     build:
       context: workers/fraud
