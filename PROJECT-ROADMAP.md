@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
 **Current module:** 04, AWS Fundamentals
-**Next milestone:** 4.1
+**Next milestone:** 4.3
 **AWS spending limit:** $80 for the whole project, $0 spent so far
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -98,8 +98,8 @@ Status: Completed on 2026-12-26. See the [module review](docs/modules/03-linux-a
 
 You will run Terraform that is already written, and read it as we go. Module 05 teaches you to write it.
 
-- [ ] 4.1 AWS mental model: Regions, Availability Zones, APIs, shared responsibility. Also: edge locations, global and regional services, service quotas (**L**)
-- [ ] 4.2 Account safety: root MFA, Budgets alerts, Cost Explorer, CloudTrail (**A**)
+- [x] 4.1 AWS mental model: Regions, Availability Zones, APIs, shared responsibility. Also: edge locations, global and regional services, service quotas (**L**)
+- [x] 4.2 Account safety: root MFA, Budgets alerts, Cost Explorer, CloudTrail (**A**)
 - [ ] 4.3 IAM: users, roles, policies, evaluation logic, STS, temporary credentials. Also: resource and trust policies, permission boundaries, Access Analyzer, cross-account roles (study) (**A**)
 - [ ] 4.4 VPC: subnets, route tables, internet gateway, NAT gateway and its alternatives (**A**)
 - [ ] 4.5 Security groups and NACLs: stateful against stateless, with a debugging exercise (**A**)
@@ -380,7 +380,7 @@ The console shows **18 March 2027**, 86 days after 23 December 2026. A "days rem
 
 | Date | Milestone | Hours | Estimated | Actual | Cleanup verified |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-26 | 4.2 | Stays on | A few cents a month | Not in the bill yet | Kept on purpose: trail, log bucket, two budgets |
 
 ## Topic coverage
 
