@@ -22,5 +22,6 @@ One short note per topic, for revision. Each note links to the full module notes
 | [Container security](container-security.md) | You lock a container down, scan an image, or use the private registry | 03 |
 | [Operations scripts and log parsing](operations-scripts.md) | You count errors, find slow requests or check a certificate | 03 |
 | [Linux networking](linux-networking.md) | A connection is refused, times out or has a certificate error | 03 |
+| [Linux administration](linux-administration.md) | A disk is full, a user needs `sudo`, a process hits a limit, or you look inside an image | 03 |
 
 Add a row here whenever a new note is written. To search all notes on GitHub, press `/` in the repository and type a word.
