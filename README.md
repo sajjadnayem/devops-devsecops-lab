@@ -38,6 +38,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [AWS mental model](docs/modules/04-aws-fundamentals/aws-mental-model.md) | Regions, zones, APIs and who is responsible for what |
 | [Account safety](docs/modules/04-aws-fundamentals/account-safety.md) | Protecting the AWS account, cost alerts and an audit log |
 | [IAM](docs/modules/04-aws-fundamentals/iam.md) | Roles, policies and how AWS decides what is allowed |
+| [VPC](docs/modules/04-aws-fundamentals/vpc.md) | Subnets, routes and zones for the store |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |
