@@ -34,6 +34,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [Operations scripts](docs/modules/03-linux-and-containers/operations-scripts.md) | Log parsing, and checks for errors, slow requests and certificates |
 | [Linux networking](docs/modules/03-linux-and-containers/linux-networking.md) | Subnets, routes, handshakes and a firewall, built and broken on purpose |
 | [Linux administration](docs/modules/03-linux-and-containers/linux-administration.md) | Packages, users, disks and limits, and what is inside images and containers |
+| [Break-and-fix lab](docs/modules/03-linux-and-containers/break-and-fix.md) and [Module 03 review](docs/modules/03-linux-and-containers/module-review.md) | Faults, their symptoms and repairs, and the main lessons |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |
