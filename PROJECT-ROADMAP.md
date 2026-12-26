@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
 **Current module:** 04, AWS Fundamentals
-**Next milestone:** 4.3
+**Next milestone:** 4.5
 **AWS spending limit:** $80 for the whole project, $0 spent so far
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -100,8 +100,8 @@ You will run Terraform that is already written, and read it as we go. Module 05 
 
 - [x] 4.1 AWS mental model: Regions, Availability Zones, APIs, shared responsibility. Also: edge locations, global and regional services, service quotas (**L**)
 - [x] 4.2 Account safety: root MFA, Budgets alerts, Cost Explorer, CloudTrail (**A**)
-- [ ] 4.3 IAM: users, roles, policies, evaluation logic, STS, temporary credentials. Also: resource and trust policies, permission boundaries, Access Analyzer, cross-account roles (study) (**A**)
-- [ ] 4.4 VPC: subnets, route tables, internet gateway, NAT gateway and its alternatives (**A**)
+- [x] 4.3 IAM: users, roles, policies, evaluation logic, STS, temporary credentials. Also: resource and trust policies, permission boundaries, Access Analyzer, cross-account roles (study) (**A**)
+- [x] 4.4 VPC: subnets, route tables, internet gateway, NAT gateway and its alternatives (**A**)
 - [ ] 4.5 Security groups and NACLs: stateful against stateless, with a debugging exercise (**A**)
 - [ ] 4.6 EC2: AMI, EBS, user data, IMDSv2, status checks (**A**)
 - [ ] 4.7 Access: SSM Session Manager compared with a bastion and Client VPN (**A**)
@@ -110,7 +110,7 @@ You will run Terraform that is already written, and read it as we go. Module 05 
 - [ ] 4.10 CloudWatch basics and a cleanup-verification script (**A**)
 - [ ] 4.11 Module review
 
-Status: In Progress
+Status: In Progress. 4.1 to 4.4 completed on 2026-12-27. The knowledge checks for 4.3 and 4.4 were skipped, by the learner's decision.
 
 ## Module 05: Terraform
 
@@ -381,6 +381,8 @@ The console shows **18 March 2027**, 86 days after 23 December 2026. A "days rem
 | Date | Milestone | Hours | Estimated | Actual | Cleanup verified |
 |---|---|---|---|---|---|
 | 2026-12-26 | 4.2 | Stays on | A few cents a month | Not in the bill yet | Kept on purpose: trail, log bucket, two budgets |
+| 2026-12-26 | 4.3 | Stays on | $0 | $0 | Kept on purpose: role, boundary, Access Analyzer |
+| 2026-12-27 | 4.4 | Stays on | $0 | $0 | Kept for 4.5 to 4.7: VPC, subnets, S3 endpoint. No NAT gateway |
 
 ## Topic coverage
 
