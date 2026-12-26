@@ -21,5 +21,6 @@ One short note per topic, for revision. Each note links to the full module notes
 | [Docker Compose](docker-compose.md) | You start the whole store, or one of its containers fails | 03 |
 | [Container security](container-security.md) | You lock a container down, scan an image, or use the private registry | 03 |
 | [Operations scripts and log parsing](operations-scripts.md) | You count errors, find slow requests or check a certificate | 03 |
+| [Linux networking](linux-networking.md) | A connection is refused, times out or has a certificate error | 03 |
 
 Add a row here whenever a new note is written. To search all notes on GitHub, press `/` in the repository and type a word.
