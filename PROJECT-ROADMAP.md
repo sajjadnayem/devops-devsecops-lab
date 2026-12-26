@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
 **Current module:** 03, Linux Internals, Docker and Containerization
-**Next milestone:** 3.10
+**Next milestone:** 3.12
 **AWS spending limit:** $80 for the whole project, $0 spent so far
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -87,12 +87,12 @@ Status: Completed on 2026-12-24. From 2.4 on, Claude wrote and tested the code a
 - [x] 3.7 Volumes, bind mounts, backup and restore (**L**)
 - [x] 3.8 Full Docker Compose stack with profiles, health checks and memory limits (**L**)
 - [x] 3.9 Container security: non-root, capabilities, read-only filesystem, Trivy scan, private registry (**L**)
-- [ ] 3.10 Scripting drill: log parsing, sorting and text processing in Bash and Python. Also: Python basics, JSON and YAML, API calls, error handling, and three operations scripts (5xx errors, slow requests, certificate expiry) (**L**)
+- [x] 3.10 Scripting drill: log parsing, sorting and text processing in Bash and Python. Also: Python basics, JSON and YAML, API calls, error handling, and three operations scripts (5xx errors, slow requests, certificate expiry) (**L**)
 - [ ] 3.12 Linux networking: subnets and CIDR, IPv6, routing tables, TCP and TLS handshakes, `/etc/hosts` and `/etc/resolv.conf`, `iptables` and `nftables`, `tcpdump`, `traceroute` (**L**)
 - [ ] 3.13 Linux administration and container internals: packages, users and `sudo`, disks and mounts, `lsof`, `dmesg`, file descriptor limits, OverlayFS, OCI, containerd and CRI-O, Buildx multi-architecture builds, seccomp, AppArmor and SELinux (**L**)
 - [ ] 3.11 Break-and-fix lab and module review. Also: full disk, zombie process, DNS failure, RabbitMQ backlog, Kafka consumer lag, memory leak
 
-Status: In Progress. 3.1 to 3.9 completed by 2026-12-25
+Status: In Progress. 3.1 to 3.10 completed by 2026-12-26
 
 ## Module 04: AWS Fundamentals
 
