@@ -2,7 +2,7 @@
 
 A hands-on learning project: an online store built on the [AWS Retail Store sample](https://github.com/aws-containers/retail-store-sample-app), extended with our own services and taken from a development workspace to a secured, observable and automated deployment on AWS.
 
-**Status:** Modules 01 and 02 are complete, and Module 03 (Linux and containers) is in progress. The whole store runs with Docker Compose in the Codespace: the AWS sample, our own identity, wallet, notification and fraud services, an account app and a gateway.
+**Status:** Modules 01 to 03 are complete, and Module 04 (AWS fundamentals) is in progress. The whole store runs with Docker Compose in the Codespace: the AWS sample, our own identity, wallet, notification and fraud services, an account app and a gateway.
 
 | Read this | For |
 |---|---|
@@ -35,6 +35,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [Linux networking](docs/modules/03-linux-and-containers/linux-networking.md) | Subnets, routes, handshakes and a firewall, built and broken on purpose |
 | [Linux administration](docs/modules/03-linux-and-containers/linux-administration.md) | Packages, users, disks and limits, and what is inside images and containers |
 | [Break-and-fix lab](docs/modules/03-linux-and-containers/break-and-fix.md) and [Module 03 review](docs/modules/03-linux-and-containers/module-review.md) | Faults, their symptoms and repairs, and the main lessons |
+| [AWS mental model](docs/modules/04-aws-fundamentals/aws-mental-model.md) | Regions, zones, APIs and who is responsible for what |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |

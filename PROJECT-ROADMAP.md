@@ -26,7 +26,7 @@
 | 01 | Project Foundation | 4 | $0 | Completed |
 | 02 | Application Architecture | 10 | $0 | Completed |
 | 03 | Linux Internals, Docker and Containerization | 12 | $0 | Completed |
-| 04 | AWS Fundamentals | 8 | $4 | Not Started |
+| 04 | AWS Fundamentals | 8 | $4 | In Progress |
 | 05 | Terraform | 8 | $4 | Not Started |
 | 06 | Ansible | 5 | $2 | Not Started |
 | 07 | CI/CD Pipeline | 8 | $2 | Not Started |
@@ -110,7 +110,7 @@ You will run Terraform that is already written, and read it as we go. Module 05 
 - [ ] 4.10 CloudWatch basics and a cleanup-verification script (**A**)
 - [ ] 4.11 Module review
 
-Status: Not Started
+Status: In Progress
 
 ## Module 05: Terraform
 
