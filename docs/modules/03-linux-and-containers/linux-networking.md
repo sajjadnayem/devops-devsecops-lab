@@ -94,6 +94,20 @@ See [Linux networking](../../quick-reference/linux-networking.md).
 - The firewall counted one packet for a whole HTTPS request: only the SYN needed the 8443 rule.
 - It counted four dropped packets for one blocked request, because the kernel repeats a SYN that gets no answer.
 
+### One HTTPS request in `tcpdump`
+
+The capture had 18 packets and took 6.8 ms.
+
+| Time | Packets | Step |
+|---|---|---|
+| 0 ms | `[S]`, `[S.]`, `[.]` | TCP handshake, done after 0.05 ms |
+| 2.7 ms | `[P.]`, 517 bytes from the office | TLS starts |
+| 4.5 ms | `[P.]`, 1355 bytes from the server | TLS answer, with the certificate |
+| 5.9 ms | `[P.]` in both directions | TLS ends, then the encrypted request and answer |
+| 6.7 ms | `[F.]`, `[F.]`, `[.]` | Normal close |
+
+The IPv6 ping showed `ttl=63`. Linux starts at 64 and every router takes one away, so there was one router on the way.
+
 ## 8. Problems and fixes
 
 | Problem | Cause | Fix |
