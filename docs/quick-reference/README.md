@@ -23,7 +23,7 @@ One short note per topic, for revision. Each note links to the full module notes
 | [Operations scripts and log parsing](operations-scripts.md) | You count errors, find slow requests or check a certificate | 03 |
 | [Linux networking](linux-networking.md) | A connection is refused, times out or has a certificate error | 03 |
 | [Linux administration](linux-administration.md) | A disk is full, a user needs `sudo`, a process hits a limit, or you look inside an image | 03 |
-| [AWS basics](aws-basics.md) | An AWS call fails, or a resource seems to be missing | 04 |
+| [AWS basics](aws-basics.md) | You sign in, an AWS call fails, a resource seems to be missing, or you ask who changed something | 04 |
 | [Troubleshooting](troubleshooting.md) | Something is broken and you do not know where to start | 03 |
 
 Add a row here whenever a new note is written. To search all notes on GitHub, press `/` in the repository and type a word.

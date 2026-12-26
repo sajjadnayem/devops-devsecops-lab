@@ -36,6 +36,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [Linux administration](docs/modules/03-linux-and-containers/linux-administration.md) | Packages, users, disks and limits, and what is inside images and containers |
 | [Break-and-fix lab](docs/modules/03-linux-and-containers/break-and-fix.md) and [Module 03 review](docs/modules/03-linux-and-containers/module-review.md) | Faults, their symptoms and repairs, and the main lessons |
 | [AWS mental model](docs/modules/04-aws-fundamentals/aws-mental-model.md) | Regions, zones, APIs and who is responsible for what |
+| [Account safety](docs/modules/04-aws-fundamentals/account-safety.md) | Protecting the AWS account, cost alerts and an audit log |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |
