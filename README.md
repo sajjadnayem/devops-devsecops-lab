@@ -32,6 +32,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [The full store in Docker Compose](docs/modules/03-linux-and-containers/docker-compose.md) | Startup order, health checks, profiles and memory limits |
 | [Container security](docs/modules/03-linux-and-containers/container-security.md) | Fewer rights, scanned images and a private registry |
 | [Operations scripts](docs/modules/03-linux-and-containers/operations-scripts.md) | Log parsing, and checks for errors, slow requests and certificates |
+| [Linux networking](docs/modules/03-linux-and-containers/linux-networking.md) | Subnets, routes, handshakes and a firewall, built and broken on purpose |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |
