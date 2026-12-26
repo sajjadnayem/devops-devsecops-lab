@@ -70,7 +70,12 @@ Practised in 3.13: a deleted log file that a program still held open. See [Linux
 
 A finished process stays in the process list until its parent collects its exit code. An orphan is handed to PID 1, and many programs do not expect that job.
 
-**Result:** still open. The first test used `docker top`, which cannot show zombies.
+| | Without `--init` | With `--init` |
+|---|---|---|
+| PID 1 | `sleep 600`, never collects anything | `docker-init` |
+| The finished process | `Z    [sleep]`, parent 1 | Gone |
+
+On the host it appeared as `[sleep] <defunct>`. In Compose, the setting is `init: true`. A few zombies are harmless, but thousands use up the process numbers.
 
 ## 4. Commands
 

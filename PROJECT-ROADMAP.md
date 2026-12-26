@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
-**Current module:** 03, Linux Internals, Docker and Containerization
-**Next milestone:** 3.11
+**Current module:** 04, AWS Fundamentals
+**Next milestone:** 4.1
 **AWS spending limit:** $80 for the whole project, $0 spent so far
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | 01 | Project Foundation | 4 | $0 | Completed |
 | 02 | Application Architecture | 10 | $0 | Completed |
-| 03 | Linux Internals, Docker and Containerization | 12 | $0 | In Progress |
+| 03 | Linux Internals, Docker and Containerization | 12 | $0 | Completed |
 | 04 | AWS Fundamentals | 8 | $4 | Not Started |
 | 05 | Terraform | 8 | $4 | Not Started |
 | 06 | Ansible | 5 | $2 | Not Started |
@@ -90,9 +90,9 @@ Status: Completed on 2026-12-24. From 2.4 on, Claude wrote and tested the code a
 - [x] 3.10 Scripting drill: log parsing, sorting and text processing in Bash and Python. Also: Python basics, JSON and YAML, API calls, error handling, and three operations scripts (5xx errors, slow requests, certificate expiry) (**L**)
 - [x] 3.12 Linux networking: subnets and CIDR, IPv6, routing tables, TCP and TLS handshakes, `/etc/hosts` and `/etc/resolv.conf`, `iptables` and `nftables`, `tcpdump`, `traceroute` (**L**)
 - [x] 3.13 Linux administration and container internals: packages, users and `sudo`, disks and mounts, `lsof`, `dmesg`, file descriptor limits, OverlayFS, OCI, containerd and CRI-O, Buildx multi-architecture builds, seccomp, AppArmor and SELinux (**L**)
-- [ ] 3.11 Break-and-fix lab and module review. Also: full disk, zombie process, DNS failure, RabbitMQ backlog, Kafka consumer lag, memory leak
+- [x] 3.11 Break-and-fix lab and module review. Also: full disk, zombie process, DNS failure, RabbitMQ backlog, Kafka consumer lag, memory leak
 
-Status: In Progress. All except 3.11 completed by 2026-12-26
+Status: Completed on 2026-12-26. See the [module review](docs/modules/03-linux-and-containers/module-review.md) for open points.
 
 ## Module 04: AWS Fundamentals
 
