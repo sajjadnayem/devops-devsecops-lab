@@ -2,7 +2,7 @@
 
 **Current module:** 04, AWS Fundamentals
 **Next milestone:** 4.5
-**AWS spending limit:** $80 for the whole project, $0 spent so far
+**AWS spending limit:** $80 for the whole project, under $0.05 spent so far (estimated)
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
 ## How to read this file
@@ -110,7 +110,7 @@ You will run Terraform that is already written, and read it as we go. Module 05 
 - [ ] 4.10 CloudWatch basics and a cleanup-verification script (**A**)
 - [ ] 4.11 Module review
 
-Status: In Progress. 4.1 to 4.4 completed on 2026-12-27. The knowledge checks for 4.3 and 4.4 were skipped, by the learner's decision.
+Status: In Progress. 4.1 to 4.4 completed on 2026-12-27. The knowledge checks for 4.3 and 4.4 were skipped, by the learner's decision. 4.5 was practised, cleaned up and documented on 2026-12-28. Only its knowledge check is open.
 
 ## Module 05: Terraform
 
