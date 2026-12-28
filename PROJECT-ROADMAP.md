@@ -383,6 +383,7 @@ The console shows **18 March 2027**, 86 days after 23 December 2026. A "days rem
 | 2026-12-26 | 4.2 | Stays on | A few cents a month | Not in the bill yet | Kept on purpose: trail, log bucket, two budgets |
 | 2026-12-26 | 4.3 | Stays on | $0 | $0 | Kept on purpose: role, boundary, Access Analyzer |
 | 2026-12-27 | 4.4 | Stays on | $0 | $0 | Kept for 4.5 to 4.7: VPC, subnets, S3 endpoint. No NAT gateway |
+| 2026-12-28 | 4.5 | Under 2 | Under $0.04 | Not in the bill yet | Yes: server, disk, flow log and log group are gone |
 
 ## Topic coverage
 

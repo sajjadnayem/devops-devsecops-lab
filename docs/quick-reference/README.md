@@ -26,6 +26,7 @@ One short note per topic, for revision. Each note links to the full module notes
 | [AWS basics](aws-basics.md) | You sign in, an AWS call fails, a resource seems to be missing, or you ask who changed something | 04 |
 | [IAM](iam.md) | You get `AccessDenied`, or need to work as a role | 04 |
 | [VPC](vpc.md) | A server cannot be reached, or you read a Terraform plan | 04 |
+| [Security groups and NACLs](security-groups-and-nacls.md) | A connection times out and you must find which firewall drops it | 04 |
 | [Troubleshooting](troubleshooting.md) | Something is broken and you do not know where to start | 03 |
 
 Add a row here whenever a new note is written. To search all notes on GitHub, press `/` in the repository and type a word.
