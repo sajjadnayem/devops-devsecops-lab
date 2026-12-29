@@ -1,8 +1,8 @@
 # DevOps & DevSecOps Learning Roadmap
 
 **Current module:** 04, AWS Fundamentals
-**Next milestone:** 4.5
-**AWS spending limit:** $80 for the whole project, under $0.05 spent so far (estimated)
+**Next milestone:** 4.7, after the stop and start test of 4.6
+**AWS spending limit:** $80 for the whole project, under $0.10 spent so far (estimated)
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
 ## How to read this file
@@ -102,7 +102,7 @@ You will run Terraform that is already written, and read it as we go. Module 05 
 - [x] 4.2 Account safety: root MFA, Budgets alerts, Cost Explorer, CloudTrail (**A**)
 - [x] 4.3 IAM: users, roles, policies, evaluation logic, STS, temporary credentials. Also: resource and trust policies, permission boundaries, Access Analyzer, cross-account roles (study) (**A**)
 - [x] 4.4 VPC: subnets, route tables, internet gateway, NAT gateway and its alternatives (**A**)
-- [ ] 4.5 Security groups and NACLs: stateful against stateless, with a debugging exercise (**A**)
+- [x] 4.5 Security groups and NACLs: stateful against stateless, with a debugging exercise (**A**)
 - [ ] 4.6 EC2: AMI, EBS, user data, IMDSv2, status checks (**A**)
 - [ ] 4.7 Access: SSM Session Manager compared with a bastion and Client VPN (**A**)
 - [ ] 4.8 S3: policies, versioning, encryption, lifecycle rules, public access block. Also: storage classes, replication, access points, event notifications, Object Lock (study) (**A**)
@@ -110,7 +110,7 @@ You will run Terraform that is already written, and read it as we go. Module 05 
 - [ ] 4.10 CloudWatch basics and a cleanup-verification script (**A**)
 - [ ] 4.11 Module review
 
-Status: In Progress. 4.1 to 4.4 completed on 2026-12-27. The knowledge checks for 4.3 and 4.4 were skipped, by the learner's decision. 4.5 was practised, cleaned up and documented on 2026-12-28. Only its knowledge check is open.
+Status: In Progress. 4.1 to 4.4 completed on 2026-12-27. The knowledge checks for 4.3 and 4.4 were skipped, by the learner's decision. 4.5 completed on 2026-12-29, its knowledge check was skipped too. 4.6 was practised and documented on 2026-12-29. Open: its stop and start test, done together with 4.7.
 
 ## Module 05: Terraform
 
@@ -384,6 +384,7 @@ The console shows **18 March 2027**, 86 days after 23 December 2026. A "days rem
 | 2026-12-26 | 4.3 | Stays on | $0 | $0 | Kept on purpose: role, boundary, Access Analyzer |
 | 2026-12-27 | 4.4 | Stays on | $0 | $0 | Kept for 4.5 to 4.7: VPC, subnets, S3 endpoint. No NAT gateway |
 | 2026-12-28 | 4.5 | Under 2 | Under $0.04 | Not in the bill yet | Yes: server, disk, flow log and log group are gone |
+| 2026-12-29 | 4.6 | Under 2 | Under $0.04 | Not in the bill yet | Not yet confirmed |
 
 ## Topic coverage
 

@@ -40,6 +40,7 @@ A hands-on learning project: an online store built on the [AWS Retail Store samp
 | [IAM](docs/modules/04-aws-fundamentals/iam.md) | Roles, policies and how AWS decides what is allowed |
 | [VPC](docs/modules/04-aws-fundamentals/vpc.md) | Subnets, routes and zones for the store |
 | [Security groups and NACLs](docs/modules/04-aws-fundamentals/security-groups-and-nacls.md) | Two firewalls, told apart with flow logs |
+| [EC2](docs/modules/04-aws-fundamentals/ec2.md) | A server without open ports, and data that survives its replacement |
 | [Quick reference](docs/quick-reference/README.md) | Short revision notes |
 | [Topic coverage](docs/topic-coverage.md) | Where each topic is practised |
 | [CLAUDE.md](CLAUDE.md) | How Claude Code teaches in this project |
