@@ -37,7 +37,7 @@ flowchart LR
 
 ## 4. Configuration
 
-Files: `infrastructure/terraform/compute`
+Files: [infrastructure/terraform/compute](../../../infrastructure/terraform/compute/)
 
 | Setting | Why |
 |---|---|
