@@ -1,6 +1,6 @@
 # Module 04: EC2
 
-Milestone 4.6. Practised on 2026-12-29. Estimated cost: under $0.04. Open: the stop and start test.
+Milestone 4.6. Practised on 2026-12-29 and 2027-01-02. Estimated cost: under $0.06.
 
 ## 1. Overview
 
@@ -63,7 +63,7 @@ See [EC2](../../quick-reference/ec2.md).
 | `terraform apply -replace` | 2 added, 2 destroyed: the server and the disk attachment |
 | Page on the new server | New first-boot time, so user data ran again |
 | File on the data disk | Still there after the replacement |
-| Stop and start | Not confirmed yet |
+| Stop and start | New public IP, same first-boot time: the root disk was kept and user data did not run again |
 
 ## 7. Problems and fixes
 

@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
 **Current module:** 04, AWS Fundamentals
-**Next milestone:** 4.8, after the last outputs of 4.6 and 4.7
+**Next milestone:** 4.8, S3
 **AWS spending limit:** $80 for the whole project, under $0.10 spent so far (estimated)
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -103,14 +103,14 @@ You will run Terraform that is already written, and read it as we go. Module 05 
 - [x] 4.3 IAM: users, roles, policies, evaluation logic, STS, temporary credentials. Also: resource and trust policies, permission boundaries, Access Analyzer, cross-account roles (study) (**A**)
 - [x] 4.4 VPC: subnets, route tables, internet gateway, NAT gateway and its alternatives (**A**)
 - [x] 4.5 Security groups and NACLs: stateful against stateless, with a debugging exercise (**A**)
-- [ ] 4.6 EC2: AMI, EBS, user data, IMDSv2, status checks (**A**)
-- [ ] 4.7 Access: SSM Session Manager compared with a bastion and Client VPN (**A**)
+- [x] 4.6 EC2: AMI, EBS, user data, IMDSv2, status checks (**A**)
+- [x] 4.7 Access: SSM Session Manager compared with a bastion and Client VPN (**A**)
 - [ ] 4.8 S3: policies, versioning, encryption, lifecycle rules, public access block. Also: storage classes, replication, access points, event notifications, Object Lock (study) (**A**)
 - [ ] 4.9 ECR: push an image, scanning, lifecycle policy (**A**)
 - [ ] 4.10 CloudWatch basics and a cleanup-verification script (**A**)
 - [ ] 4.11 Module review
 
-Status: In Progress. 4.1 to 4.4 completed on 2026-12-27. The knowledge checks for 4.3 and 4.4 were skipped, by the learner's decision. 4.5 completed on 2026-12-29, its knowledge check was skipped too. 4.6 was practised and documented on 2026-12-29. 4.7 was practised and documented on 2027-01-02. Open for both: the output of the stop and start test and of the port forwarding test.
+Status: In Progress. 4.1 to 4.4 completed on 2026-12-27. The knowledge checks for 4.3 and 4.4 were skipped, by the learner's decision. 4.5 completed on 2026-12-29, its knowledge check was skipped too. 4.6 and 4.7 completed on 2027-01-02. Their knowledge check is still open and moves to the module review (4.11).
 
 ## Module 05: Terraform
 

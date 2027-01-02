@@ -59,7 +59,7 @@ See [Server access](../../quick-reference/server-access.md).
 
 | Test | Result |
 |---|---|
-| Port forwarding, 80 to local 9090 | The tunnel opened and accepted a connection |
+| Port forwarding, 80 to local 9090 | The page opened on `localhost:9090`, while the security group had no inbound rule |
 | Outbound 443 rule deleted, server rebooted | `TargetNotConnected` |
 | Status checks at that moment | System `ok`, instance `ok` |
 | `terraform apply` | 1 added, 0 changed, 0 destroyed: only the missing rule |
