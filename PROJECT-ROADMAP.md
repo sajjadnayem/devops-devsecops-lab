@@ -1,7 +1,7 @@
 # DevOps & DevSecOps Learning Roadmap
 
 **Current module:** 04, AWS Fundamentals
-**Next milestone:** 4.7, after the stop and start test of 4.6
+**Next milestone:** 4.8, after the last outputs of 4.6 and 4.7
 **AWS spending limit:** $80 for the whole project, under $0.10 spent so far (estimated)
 **AWS deadline:** 18 March 2027. Decide about the Paid plan by 1 March 2027
 
@@ -110,7 +110,7 @@ You will run Terraform that is already written, and read it as we go. Module 05 
 - [ ] 4.10 CloudWatch basics and a cleanup-verification script (**A**)
 - [ ] 4.11 Module review
 
-Status: In Progress. 4.1 to 4.4 completed on 2026-12-27. The knowledge checks for 4.3 and 4.4 were skipped, by the learner's decision. 4.5 completed on 2026-12-29, its knowledge check was skipped too. 4.6 was practised and documented on 2026-12-29. Open: its stop and start test, done together with 4.7.
+Status: In Progress. 4.1 to 4.4 completed on 2026-12-27. The knowledge checks for 4.3 and 4.4 were skipped, by the learner's decision. 4.5 completed on 2026-12-29, its knowledge check was skipped too. 4.6 was practised and documented on 2026-12-29. 4.7 was practised and documented on 2027-01-02. Open for both: the output of the stop and start test and of the port forwarding test.
 
 ## Module 05: Terraform
 
@@ -385,6 +385,7 @@ The console shows **18 March 2027**, 86 days after 23 December 2026. A "days rem
 | 2026-12-27 | 4.4 | Stays on | $0 | $0 | Kept for 4.5 to 4.7: VPC, subnets, S3 endpoint. No NAT gateway |
 | 2026-12-28 | 4.5 | Under 2 | Under $0.04 | Not in the bill yet | Yes: server, disk, flow log and log group are gone |
 | 2026-12-29 | 4.6 | Under 2 | Under $0.04 | Not in the bill yet | Yes: server, both disks and public IP are gone |
+| 2027-01-02 | 4.6, 4.7 | Under 1 | Under $0.02 | Not in the bill yet | Yes: server, both disks and public IP are gone, no snapshots |
 
 ## Topic coverage
 
